@@ -529,6 +529,72 @@
       .joystick-zone { width: 108px; height: 108px; }
       .dash-btn { width: 64px; height: 64px; font-size: 11px; }
     }
+
+    /* === Added Gameplay Mechanics Styles (non-destructive) === */
+    .pulse-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px solid #b97aff;
+      background: linear-gradient(145deg, rgba(162, 74, 255, 0.94), rgba(255, 77, 166, 0.92));
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      white-space: pre-line;
+      text-align: center;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 0 22px rgba(185, 122, 255, 0.6);
+      transition: transform 0.1s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+    .pulse-btn:active { transform: scale(0.92); }
+    .pulse-btn.cooling {
+      background: rgba(65, 58, 84, 0.86);
+      border-color: #6f6686;
+      color: #cfc8e0;
+      opacity: 0.78;
+      box-shadow: none;
+      cursor: not-allowed;
+      font-size: 11px;
+      line-height: 1.15;
+    }
+    .pulse-btn.hidden { display: none; }
+    .pill .val.violet { color: #c79bff; }
+    .status-strip {
+      position: absolute;
+      top: calc(max(10px, env(safe-area-inset-top)) + 48px);
+      right: max(12px, env(safe-area-inset-right));
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .status-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      background: rgba(18, 12, 30, 0.86);
+      border: 1px solid rgba(185, 122, 255, 0.65);
+      color: #e4d4ff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+    .status-chip.magnet {
+      border-color: rgba(255, 207, 74, 0.72);
+      color: #ffe38a;
+    }
+    .status-chip.hidden { display: none; }
+    @media (max-width: 640px) {
+      .pulse-btn { width: 64px; height: 64px; font-size: 11px; }
+      .status-strip { top: calc(max(10px, env(safe-area-inset-top)) + 92px); }
+    }
+    @media (max-width: 390px) {
+      .pulse-btn { width: 58px; height: 58px; font-size: 10.5px; }
+    }
   </style>
 </head>
 <body>
@@ -544,6 +610,7 @@
         <div class="pill"><span id="lblShield" class="label">耳塞護盾</span><span id="hudShield" class="val cyan">2</span></div>
         <div class="pill"><span id="lblDiff" class="label">難度</span><span id="hudDiff" class="val red">普通</span></div>
         <div class="pill"><span id="lblSpeed" class="label">音速</span><span id="hudSpeed" class="val cyan">1.0x</span></div>
+        <div class="pill"><span id="lblGraze" class="label">擦彈</span><span id="hudGraze" class="val violet">0</span></div>
       </div>
       <div class="hud-group">
         <button id="btnLang" class="pill btn-icon" type="button" title="Switch Language">🌐 EN</button>
@@ -556,6 +623,11 @@
       <div id="comboBarFill" class="combo-bar-fill"></div>
     </div>
 
+    <div class="status-strip">
+      <div id="chipSlowMo" class="status-chip hidden">📼 0.0s</div>
+      <div id="chipMagnet" class="status-chip magnet hidden">🧲 0.0s</div>
+    </div>
+
     <canvas id="gameCanvas"></canvas>
 
     <div id="joystickZone" class="joystick-zone hidden" aria-label="Virtual Joystick">
@@ -563,6 +635,7 @@
     </div>
 
     <div class="touch-controls">
+      <button id="btnPulse" class="pulse-btn hidden cooling" type="button">0%</button>
       <button id="btnDash" class="dash-btn hidden" type="button">衝刺</button>
     </div>
 
@@ -595,6 +668,7 @@
         <div class="controls-hint">
           <span><span class="kbd">WASD</span> / <span class="kbd">↑↓←→</span> <span id="hintMove">閃躲</span></span>
           <span><span class="kbd">Space</span> <span id="hintDash">摀耳衝刺撞爆破音</span></span>
+          <span><span class="kbd">E</span> <span id="hintPulse">音爆脈衝清場</span></span>
           <span id="hintTouch">手機可拖曳移動</span>
         </div>
         <button id="btnStart" class="btn-primary" type="button">開始逃離魔音</button>
@@ -690,7 +764,22 @@
           shieldBreak: (song) => `耳塞破掉！(${song})`,
           ancText: (s) => `降噪 +${s}`,
           shieldPlus: '+1 耳塞護盾',
-          goCause: (song) => `紅鳥被一首超扯的「${song}」直接震破耳膜。`
+          goCause: (song) => `紅鳥被一首超扯的「${song}」直接震破耳膜。`,
+          grazeLbl: '擦彈',
+          pulse: '脈衝',
+          hintPulse: '音爆脈衝清場 (E)',
+          grazeText: (s) => `擦彈 +${s}`,
+          pulseReadyToast: '音爆脈衝充能完成！按 E 或點按鈕清場！',
+          pulseCastText: (n, s) => `消音脈衝 x${n} +${s}`,
+          slowMoPickup: '📼 慢速卡帶 4s！',
+          magnetPickup: '🧲 吸音磁鐵 5s！',
+          slowMoChip: (t) => `📼 慢動作 ${t}s`,
+          magnetChip: (t) => `🧲 磁鐵 ${t}s`,
+          waveToast: '⚠ 破音合唱襲來！找缺口閃或開脈衝！',
+          combo10Toast: '🔥 10 連擊！這隻紅鳥耳朵變鐵做的！',
+          combo20Toast: '👑 20 連擊滿檔！走音王者就是你！',
+          graze10Toast: '⚡ 擦彈 10 次！閃到破音追不上！',
+          graze25Toast: '🌀 擦彈 25 次！神經反應開掛了吧！'
         },
         en: {
           pageTitle: 'Off-Key Dodge — Red Bird vs Bad Songs',
@@ -737,7 +826,22 @@
           shieldBreak: (song) => `Shield Broken! (${song})`,
           ancText: (s) => `ANC +${s}`,
           shieldPlus: '+1 Shield',
-          goCause: (song) => `The red bird could not survive "${song}".`
+          goCause: (song) => `The red bird could not survive "${song}".`,
+          grazeLbl: 'Graze',
+          pulse: 'PULSE',
+          hintPulse: 'Mute Pulse Clear (E)',
+          grazeText: (s) => `GRAZE +${s}`,
+          pulseReadyToast: 'Mute Pulse ready! Press E or tap button!',
+          pulseCastText: (n, s) => `PULSE x${n} +${s}`,
+          slowMoPickup: '📼 Slow-Mo Tape 4s!',
+          magnetPickup: '🧲 ANC Magnet 5s!',
+          slowMoChip: (t) => `📼 Slow-Mo ${t}s`,
+          magnetChip: (t) => `🧲 Magnet ${t}s`,
+          waveToast: '⚠ Choir Wave incoming! Dodge the gap or Pulse!',
+          combo10Toast: '🔥 x10 Combo! Iron eardrums unlocked!',
+          combo20Toast: '👑 x20 MAX Combo! Unstoppable!',
+          graze10Toast: '⚡ 10 Grazes! Living on the edge!',
+          graze25Toast: '🌀 25 Grazes! Absolute reflex god!'
         }
       };
 
@@ -812,6 +916,10 @@
       const btnPause = document.getElementById('btnPause');
       const btnMute = document.getElementById('btnMute');
       const btnDash = document.getElementById('btnDash');
+      const btnPulse = document.getElementById('btnPulse');
+      const hudGraze = document.getElementById('hudGraze');
+      const chipSlowMo = document.getElementById('chipSlowMo');
+      const chipMagnet = document.getElementById('chipMagnet');
       const toastEl = document.getElementById('toast');
 
       const startOverlay = document.getElementById('startOverlay');
@@ -853,6 +961,7 @@
         document.getElementById('lblShield').textContent = d.shield;
         document.getElementById('lblDiff').textContent = d.diff;
         document.getElementById('lblSpeed').textContent = d.speed;
+        document.getElementById('lblGraze').textContent = d.grazeLbl;
         btnLang.textContent = d.langBtn;
         startLangZh.classList.toggle('active', lang === 'zh');
         startLangEn.classList.toggle('active', lang === 'en');
@@ -870,6 +979,7 @@
         document.getElementById('diffHardSub').textContent = d.diffHardSub;
         document.getElementById('hintMove').textContent = d.hintMove;
         document.getElementById('hintDash').textContent = d.hintDash;
+        document.getElementById('hintPulse').textContent = d.hintPulse;
         document.getElementById('hintTouch').textContent = d.hintTouch;
         btnStart.textContent = d.btnStart;
         document.getElementById('pauseBadge').textContent = d.pauseBadge;
@@ -1026,6 +1136,20 @@
         playPipeHit(1.0);
       }
 
+      function sfxGraze() {
+        playTone(880, 1320, 0.09, 'sine', 0.055);
+      }
+
+      function sfxPulse() {
+        playTone(180, 560, 0.22, 'sawtooth', 0.08, 0);
+        playTone(620, 140, 0.34, 'triangle', 0.075, 0.06);
+      }
+
+      function sfxSpecial() {
+        playTone(587, 880, 0.12, 'triangle', 0.075, 0);
+        playTone(880, 1174, 0.16, 'sine', 0.065, 0.07);
+      }
+
       let toastTimer = null;
       function showToast(msg) {
         toastEl.textContent = msg;
@@ -1055,25 +1179,6 @@
       let width = 800;
       let height = 600;
       let dpr = 1;
-      // Offscreen quarter-res buffer for smooth optical bloom (暈光) on mobile
-      const bloomCanvas = document.createElement('canvas');
-      const bloomCtx = bloomCanvas.getContext('2d');
-      let bloomScale = 0.35;
-
-      function drawSoftHalo(targetCtx, x, y, r, color, alpha) {
-        if (alpha <= 0.005 || r <= 1) return;
-        const g = targetCtx.createRadialGradient(x, y, 0, x, y, r);
-        g.addColorStop(0, color);
-        g.addColorStop(0.38, color);
-        g.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        targetCtx.save();
-        targetCtx.globalAlpha = alpha;
-        targetCtx.fillStyle = g;
-        targetCtx.beginPath();
-        targetCtx.arc(x, y, r, 0, Math.PI * 2);
-        targetCtx.fill();
-        targetCtx.restore();
-      }
 
       function resize() {
         dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -1089,9 +1194,6 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
-        bloomScale = isMobile ? 0.32 : 0.36;
-        bloomCanvas.width = Math.max(120, Math.round(width * bloomScale));
-        bloomCanvas.height = Math.max(120, Math.round(height * bloomScale));
         if (player) {
           player.x = Math.min(Math.max(player.x, player.r + 6), width - player.r - 6);
           player.y = Math.min(Math.max(player.y, player.r + 6), height - player.r - 6);
@@ -1170,6 +1272,17 @@
       let pickups = [];
       let particles = [];
       let floatingTexts = [];
+      let specialPickups = [];
+      let pulseWaves = [];
+      let specialTimer = 9.5;
+      let slowMoTime = 0;
+      let magnetTime = 0;
+      let grazeCount = 0;
+      let pulseCharge = 0;
+      let pulseWasReady = false;
+      let nextWaveTime = 32;
+      let waveWarnShown = false;
+      let milestoneFlags = new Set();
 
       function initBgNotes() {
         bgNotes = [];
@@ -1214,6 +1327,17 @@
         pickups = [];
         particles = [];
         floatingTexts = [];
+        specialPickups = [];
+        pulseWaves = [];
+        specialTimer = 9.5;
+        slowMoTime = 0;
+        magnetTime = 0;
+        grazeCount = 0;
+        pulseCharge = 0;
+        pulseWasReady = false;
+        nextWaveTime = 32;
+        waveWarnShown = false;
+        milestoneFlags = new Set();
         boostReady = true;
         boostChargeTarget = 0;
         player = {
@@ -1238,6 +1362,18 @@
         hudShield.textContent = String(player.shield);
         hudDiff.textContent = t().diffShort[currentDiffKey];
         hudSpeed.textContent = `${getScoreSpeedMultiplier().toFixed(1)}x`;
+        hudGraze.textContent = String(grazeCount);
+        chipSlowMo.classList.toggle('hidden', slowMoTime <= 0);
+        if (slowMoTime > 0) chipSlowMo.textContent = t().slowMoChip(slowMoTime.toFixed(1));
+        chipMagnet.classList.toggle('hidden', magnetTime <= 0);
+        if (magnetTime > 0) chipMagnet.textContent = t().magnetChip(magnetTime.toFixed(1));
+        if (pulseCharge >= 100) {
+          btnPulse.classList.remove('cooling');
+          btnPulse.textContent = t().pulse;
+        } else {
+          btnPulse.classList.add('cooling');
+          btnPulse.textContent = `${Math.floor(pulseCharge)}%`;
+        }
 
         const showCombo = state === 'playing' && combo > 1;
         comboBarWrap.classList.toggle('active', showCombo);
@@ -1303,6 +1439,108 @@
         spawnParticles(player.x, player.y, '#ffcf4a', 18, 170);
       }
 
+      function addPulseCharge(amount) {
+        if (pulseCharge >= 100) return;
+        pulseCharge = Math.min(100, pulseCharge + amount);
+        if (pulseCharge >= 100 && !pulseWasReady) {
+          pulseWasReady = true;
+          showToast(t().pulseReadyToast);
+          spawnParticles(player.x, player.y, '#b97aff', 18, 160);
+        }
+      }
+
+      function triggerPulse() {
+        if (state !== 'playing' || pulseCharge < 100) return;
+        pulseCharge = 0;
+        pulseWasReady = false;
+        const maxR = Math.max(260, Math.min(width, height) * 0.44);
+        pulseWaves.push({ x: player.x, y: player.y, r: player.r, maxR, life: 0.46, maxLife: 0.46 });
+        sfxPulse();
+        vibrate([30, 20, 45]);
+        triggerShake(9, 0.28);
+        spawnParticles(player.x, player.y, '#b97aff', 26, 250);
+        let cleared = 0;
+        let gained = 0;
+        for (let i = enemies.length - 1; i >= 0; i--) {
+          const e = enemies[i];
+          if (Math.hypot(e.x - player.x, e.y - player.y) <= maxR) {
+            cleared += 1;
+            combo = Math.min(combo + 1, 20);
+            maxCombo = Math.max(maxCombo, combo);
+            comboTimer = COMBO_DURATION;
+            gained += Math.round(18 * combo * currentDiff.scoreMult);
+            spawnParticles(e.x, e.y, e.color, 10, 190);
+            enemies.splice(i, 1);
+          }
+        }
+        if (cleared > 0) {
+          score += gained;
+          addFloatingText(player.x, player.y - 28, t().pulseCastText(cleared, gained), '#e4d4ff', 16);
+        }
+      }
+
+      function spawnSpecialPickup() {
+        const pad = 64;
+        const kind = Math.random() < 0.5 ? 'slowmo' : 'magnet';
+        specialPickups.push({
+          kind,
+          x: pad + Math.random() * Math.max(40, width - pad * 2),
+          y: pad + Math.random() * Math.max(40, height - pad * 2),
+          r: 17,
+          pulse: 0,
+          life: 11.0
+        });
+      }
+
+      function spawnChoirWave() {
+        const count = width <= 640 ? 7 : 10;
+        const gapIndex = Math.floor(Math.random() * count);
+        const fromTop = Math.random() < 0.5;
+        const song = BAD_SONGS[Math.floor(Math.random() * BAD_SONGS.length)];
+        const speed = 112 * currentDiff.speedMult * Math.min(1.55, getScoreSpeedMultiplier());
+        for (let i = 0; i < count; i++) {
+          if (i === gapIndex) continue;
+          const x = ((i + 0.5) / count) * width;
+          const y = fromTop ? -42 : height + 42;
+          enemies.push({
+            type: 'drifter',
+            symbol: song.symbol,
+            label: song.label,
+            en: song.en,
+            color: song.color,
+            x,
+            y,
+            vx: 0,
+            vy: fromTop ? speed : -speed,
+            r: 22,
+            rot: 0,
+            wobble: i * 0.5,
+            life: 16
+          });
+        }
+        showToast(t().waveToast);
+        triggerShake(5, 0.22);
+      }
+
+      function checkMilestones() {
+        if (combo >= 10 && !milestoneFlags.has('combo10')) {
+          milestoneFlags.add('combo10');
+          showToast(t().combo10Toast);
+        }
+        if (combo >= 20 && !milestoneFlags.has('combo20')) {
+          milestoneFlags.add('combo20');
+          showToast(t().combo20Toast);
+        }
+        if (grazeCount >= 10 && !milestoneFlags.has('graze10')) {
+          milestoneFlags.add('graze10');
+          showToast(t().graze10Toast);
+        }
+        if (grazeCount >= 25 && !milestoneFlags.has('graze25')) {
+          milestoneFlags.add('graze25');
+          showToast(t().graze25Toast);
+        }
+      }
+
       function spawnEnemy() {
         const ramp = Math.min(1 + elapsed / 40, 2.5);
         const side = Math.floor(Math.random() * 4);
@@ -1364,6 +1602,7 @@
         pauseOverlay.classList.toggle('hidden', next !== 'paused');
         gameOverOverlay.classList.toggle('hidden', next !== 'gameover');
         btnDash.classList.toggle('hidden', next !== 'playing');
+        btnPulse.classList.toggle('hidden', next !== 'playing');
         joystickZone.classList.toggle('hidden', next !== 'playing');
         if (next !== 'playing') resetJoystick();
         btnPause.textContent = next === 'paused' ? t().resumeHud : t().pause;
@@ -1493,6 +1732,20 @@
         player.tilt += (targetTilt - player.tilt) * Math.min(1, dt * 10);
 
         if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
+        if (slowMoTime > 0) slowMoTime = Math.max(0, slowMoTime - dt);
+        if (magnetTime > 0) magnetTime = Math.max(0, magnetTime - dt);
+        addPulseCharge(dt * 2.2);
+        if (elapsed >= nextWaveTime) {
+          spawnChoirWave();
+          nextWaveTime += 32;
+        }
+        for (let i = pulseWaves.length - 1; i >= 0; i--) {
+          const w = pulseWaves[i];
+          w.life -= dt;
+          const progress = 1 - Math.max(0, w.life / w.maxLife);
+          w.r = player.r + (w.maxR - player.r) * progress;
+          if (w.life <= 0) pulseWaves.splice(i, 1);
+        }
         if (player.dashTime > 0) {
           player.dashTime = Math.max(0, player.dashTime - dt);
           if (player.dashTime === 0) {
@@ -1528,6 +1781,12 @@
           shieldTimer = 17;
         }
 
+        specialTimer -= dt;
+        if (specialTimer <= 0 && specialPickups.length < 2) {
+          spawnSpecialPickup();
+          specialTimer = 14 + Math.random() * 6;
+        }
+
         // Enemies
         for (let i = enemies.length - 1; i >= 0; i--) {
           const e = enemies[i];
@@ -1541,6 +1800,10 @@
           }
           e.x += e.vx * dt;
           e.y += e.vy * dt;
+          if (slowMoTime > 0) {
+            e.x -= e.vx * dt * 0.55;
+            e.y -= e.vy * dt * 0.55;
+          }
           e.wobble += dt * 7;
           e.life -= dt;
 
@@ -1580,6 +1843,19 @@
                 return;
               }
             }
+          } else if (!e.grazed && player.dashTime <= 0 && player.invuln <= 0) {
+            const dist = Math.hypot(player.x - e.x, player.y - e.y);
+            if (dist < player.r + e.r + 34) {
+              e.grazed = true;
+              grazeCount += 1;
+              const pts = Math.round(12 * combo * currentDiff.scoreMult);
+              score += pts;
+              addPulseCharge(10);
+              sfxGraze();
+              spawnParticles(e.x, e.y, '#c79bff', 6, 110);
+              addFloatingText(player.x, player.y - 26, t().grazeText(pts), '#c79bff', 13);
+              checkMilestones();
+            }
           }
         }
 
@@ -1592,6 +1868,16 @@
             cores.splice(i, 1);
             continue;
           }
+          if (magnetTime > 0) {
+            const mdx = player.x - c.x;
+            const mdy = player.y - c.y;
+            const mdist = Math.hypot(mdx, mdy);
+            if (mdist > 4 && mdist < 300) {
+              const pull = 360 * dt;
+              c.x += (mdx / mdist) * pull;
+              c.y += (mdy / mdist) * pull;
+            }
+          }
           if (Math.hypot(player.x - c.x, player.y - c.y) < player.r + c.r + 6) {
             combo = Math.min(combo + 1, 20);
             maxCombo = Math.max(maxCombo, combo);
@@ -1602,6 +1888,8 @@
             spawnParticles(c.x, c.y, '#4dff9e', 16, 170);
             addFloatingText(c.x, c.y, t().ancText(pts), '#4dff9e', 14);
             cores.splice(i, 1);
+            addPulseCharge(8);
+            checkMilestones();
           }
         }
 
@@ -1614,6 +1902,16 @@
             pickups.splice(i, 1);
             continue;
           }
+          if (magnetTime > 0) {
+            const mdx = player.x - p.x;
+            const mdy = player.y - p.y;
+            const mdist = Math.hypot(mdx, mdy);
+            if (mdist > 4 && mdist < 300) {
+              const pull = 320 * dt;
+              p.x += (mdx / mdist) * pull;
+              p.y += (mdy / mdist) * pull;
+            }
+          }
           if (Math.hypot(player.x - p.x, player.y - p.y) < player.r + p.r + 6) {
             player.shield = Math.min(4, player.shield + 1);
             sfxShieldPickup();
@@ -1623,51 +1921,53 @@
           }
         }
 
+        // New special pickups (Slow-Mo Tape & ANC Magnet)
+        for (let i = specialPickups.length - 1; i >= 0; i--) {
+          const sp = specialPickups[i];
+          sp.pulse += dt * 4.4;
+          sp.life -= dt;
+          if (sp.life <= 0) {
+            specialPickups.splice(i, 1);
+            continue;
+          }
+          if (Math.hypot(player.x - sp.x, player.y - sp.y) < player.r + sp.r + 6) {
+            sfxSpecial();
+            if (sp.kind === 'slowmo') {
+              slowMoTime = 4.0;
+              spawnParticles(sp.x, sp.y, '#b97aff', 20, 180);
+              addFloatingText(sp.x, sp.y, t().slowMoPickup, '#d7b5ff', 15);
+            } else {
+              magnetTime = 5.0;
+              spawnParticles(sp.x, sp.y, '#ffcf4a', 20, 180);
+              addFloatingText(sp.x, sp.y, t().magnetPickup, '#ffe38a', 15);
+            }
+            specialPickups.splice(i, 1);
+          }
+        }
+
         if (score > bestScore) bestScore = score;
         updateHUD();
       }
 
       function drawBackground() {
-        // Subtle ambient bloom wash for depth
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        const gTop = ctx.createRadialGradient(width * 0.5, height * 0.15, 20, width * 0.5, height * 0.35, Math.max(width, height) * 0.72);
-        gTop.addColorStop(0, 'rgba(255, 69, 88, 0.08)');
-        gTop.addColorStop(0.5, 'rgba(130, 70, 255, 0.04)');
-        gTop.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = gTop;
-        ctx.fillRect(0, 0, width, height);
-        ctx.restore();
-
-        // Equalizer floor bars with soft upward glow gradient
+        // Subtle equalizer floor bars
         const barCount = Math.min(36, Math.max(16, Math.floor(width / 36)));
         const barW = width / barCount;
         ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
         for (let i = 0; i < barCount; i++) {
-          const h = 18 + Math.abs(Math.sin(elapsed * 3.2 + i * 0.48)) * 52;
-          const grad = ctx.createLinearGradient(0, height - h, 0, height);
-          if (i % 2 === 0) {
-            grad.addColorStop(0, 'rgba(255, 69, 88, 0.02)');
-            grad.addColorStop(1, 'rgba(255, 69, 88, 0.2)');
-          } else {
-            grad.addColorStop(0, 'rgba(255, 207, 74, 0.02)');
-            grad.addColorStop(1, 'rgba(255, 207, 74, 0.16)');
-          }
-          ctx.fillStyle = grad;
+          const h = 18 + Math.abs(Math.sin(elapsed * 3.2 + i * 0.48)) * 46;
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 69, 88, 0.08)' : 'rgba(255, 207, 74, 0.06)';
           ctx.fillRect(i * barW + 3, height - h, barW - 6, h);
         }
 
-        // Floating ambient musical notes with subtle glow
+        // Floating ambient musical notes
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         for (const n of bgNotes) {
           ctx.save();
           ctx.translate(n.x + Math.sin(n.phase) * 14, n.y);
           ctx.font = `700 ${n.size}px Inter, system-ui, sans-serif`;
-          ctx.shadowColor = 'rgba(255, 160, 215, 0.85)';
-          ctx.shadowBlur = 10;
-          ctx.fillStyle = `rgba(255, 196, 224, ${Math.min(0.9, n.alpha * 1.35)})`;
+          ctx.fillStyle = `rgba(255, 196, 224, ${n.alpha})`;
           ctx.fillText(n.glyph, 0, 0);
           ctx.restore();
         }
@@ -1676,35 +1976,74 @@
 
       function render() {
         ctx.save();
-        const shakeX = shakeTime > 0 ? (Math.random() - 0.5) * shakeIntensity * (shakeTime / 0.35) * 2 : 0;
-        const shakeY = shakeTime > 0 ? (Math.random() - 0.5) * shakeIntensity * (shakeTime / 0.35) * 2 : 0;
-        if (shakeTime > 0) ctx.translate(shakeX, shakeY);
+        if (shakeTime > 0) {
+          const mag = shakeIntensity * (shakeTime / 0.35);
+          ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
+        }
 
         ctx.clearRect(-24, -24, width + 48, height + 48);
         drawBackground();
+        if (slowMoTime > 0) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(120, 72, 220, 0.14)';
+          ctx.fillRect(-24, -24, width + 48, height + 48);
+          ctx.restore();
+        }
+        for (const sp of specialPickups) {
+          const s = 1 + Math.sin(sp.pulse) * 0.13;
+          const borderCol = sp.kind === 'slowmo' ? '#b97aff' : '#ffcf4a';
+          const icon = sp.kind === 'slowmo' ? '📼' : '🧲';
+          ctx.save();
+          ctx.translate(sp.x, sp.y);
+          ctx.scale(s, s);
+          ctx.fillStyle = 'rgba(16, 12, 28, 0.86)';
+          ctx.beginPath();
+          ctx.arc(0, 0, sp.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.save();
+          ctx.shadowBlur = 24;
+          ctx.shadowColor = borderCol;
+          ctx.strokeStyle = borderCol;
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.arc(0, 0, sp.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+          ctx.shadowBlur = 0;
+          ctx.font = '16px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(icon, 0, 1);
+          ctx.restore();
+        }
+        for (const w of pulseWaves) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, w.life / w.maxLife);
+          ctx.strokeStyle = '#c79bff';
+          ctx.lineWidth = 8 * (w.life / w.maxLife) + 2;
+          ctx.shadowBlur = 26;
+          ctx.shadowColor = '#b97aff';
+          ctx.beginPath();
+          ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
 
-        // Collectibles (ANC headphone orbs) — crisp icon, glow on outer border only
+        // Collectibles (ANC headphone orbs)
         for (const c of cores) {
           const s = 1 + Math.sin(c.pulse) * 0.14;
           ctx.save();
           ctx.translate(c.x, c.y);
           ctx.scale(s, s);
-          // Clean interior fill (no glow inside)
-          ctx.fillStyle = 'rgba(12, 22, 20, 0.84)';
+          ctx.shadowBlur = 18;
+          ctx.shadowColor = '#4dff9e';
+          ctx.fillStyle = 'rgba(77, 255, 158, 0.22)';
+          ctx.strokeStyle = '#4dff9e';
+          ctx.lineWidth = 2.5;
           ctx.beginPath();
           ctx.arc(0, 0, c.r, 0, Math.PI * 2);
           ctx.fill();
-          // Glowing outer border ring only
-          ctx.save();
-          ctx.shadowBlur = 26;
-          ctx.shadowColor = '#4dff9e';
-          ctx.strokeStyle = '#7affb8';
-          ctx.lineWidth = 2.8;
-          ctx.beginPath();
-          ctx.arc(0, 0, c.r, 0, Math.PI * 2);
           ctx.stroke();
-          ctx.restore();
-          // Crisp icon (no glow)
           ctx.shadowBlur = 0;
           ctx.font = '16px system-ui, sans-serif';
           ctx.textAlign = 'center';
@@ -1713,28 +2052,21 @@
           ctx.restore();
         }
 
-        // Shield pickups — crisp icon, glow on outer border only
+        // Shield pickups
         for (const p of pickups) {
           const s = 1 + Math.sin(p.pulse) * 0.12;
           ctx.save();
           ctx.translate(p.x, p.y);
           ctx.scale(s, s);
-          // Clean interior fill (no glow inside)
-          ctx.fillStyle = 'rgba(10, 20, 28, 0.84)';
+          ctx.shadowBlur = 20;
+          ctx.shadowColor = '#44e8ff';
+          ctx.fillStyle = 'rgba(68, 232, 255, 0.24)';
+          ctx.strokeStyle = '#44e8ff';
+          ctx.lineWidth = 2.5;
           ctx.beginPath();
           ctx.arc(0, 0, p.r, 0, Math.PI * 2);
           ctx.fill();
-          // Glowing outer border ring only
-          ctx.save();
-          ctx.shadowBlur = 28;
-          ctx.shadowColor = '#44e8ff';
-          ctx.strokeStyle = '#7df1ff';
-          ctx.lineWidth = 2.8;
-          ctx.beginPath();
-          ctx.arc(0, 0, p.r, 0, Math.PI * 2);
           ctx.stroke();
-          ctx.restore();
-          // Crisp icon (no glow)
           ctx.shadowBlur = 0;
           ctx.font = '17px system-ui, sans-serif';
           ctx.textAlign = 'center';
@@ -1743,42 +2075,34 @@
           ctx.restore();
         }
 
-        // Bad Song Enemies — crisp symbol, glow on outer rings/border only
+        // Bad Song Enemies
         for (const e of enemies) {
           ctx.save();
           ctx.translate(e.x, e.y);
 
-          // Soundwave ring pulsing around each bad song with glow
+          // Soundwave ring pulsing around each bad song
           const ringR = e.r + 5 + Math.sin(e.wobble) * 4;
-          ctx.save();
-          ctx.shadowBlur = 16;
-          ctx.shadowColor = e.color;
           ctx.strokeStyle = e.color;
-          ctx.globalAlpha = 0.58;
-          ctx.lineWidth = 2.2;
+          ctx.globalAlpha = 0.35;
+          ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.arc(0, 0, ringR, 0, Math.PI * 2);
           ctx.stroke();
-          ctx.restore();
+          ctx.globalAlpha = 1;
 
-          // Disc badge (clean interior, glowing border only)
+          // Disc badge
           ctx.save();
           ctx.rotate(Math.sin(e.wobble * 0.6) * 0.16);
-          ctx.fillStyle = 'rgba(20, 12, 30, 0.94)';
+          ctx.shadowBlur = 16;
+          ctx.shadowColor = e.color;
+          ctx.fillStyle = 'rgba(20, 12, 30, 0.92)';
+          ctx.strokeStyle = e.color;
+          ctx.lineWidth = 2.5;
           ctx.beginPath();
           ctx.arc(0, 0, e.r, 0, Math.PI * 2);
           ctx.fill();
-          ctx.save();
-          ctx.shadowBlur = 24;
-          ctx.shadowColor = e.color;
-          ctx.strokeStyle = e.color;
-          ctx.lineWidth = 2.8;
-          ctx.beginPath();
-          ctx.arc(0, 0, e.r, 0, Math.PI * 2);
           ctx.stroke();
-          ctx.restore();
 
-          // Crisp symbol (no glow)
           ctx.shadowBlur = 0;
           ctx.fillStyle = e.color;
           ctx.font = '900 22px Inter, system-ui, sans-serif';
@@ -1787,11 +2111,11 @@
           ctx.fillText(e.symbol, 0, 1);
           ctx.restore();
 
-          // Label tag (kept razor sharp, zero blur on text)
+          // Label tag
           const songText = getSongLabel(e);
           ctx.font = '700 11px "Noto Sans TC", Inter, system-ui, sans-serif';
           const textW = ctx.measureText(songText).width + 10;
-          ctx.fillStyle = 'rgba(12, 8, 22, 0.88)';
+          ctx.fillStyle = 'rgba(12, 8, 22, 0.85)';
           ctx.beginPath();
           if (ctx.roundRect) {
             ctx.roundRect(-textW / 2, e.r + 4, textW, 17, 6);
@@ -1807,63 +2131,47 @@
           ctx.restore();
         }
 
-        // Player trail — smooth additive light trail
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
+        // Player trail
         for (let i = 0; i < player.trail.length; i++) {
           const t = player.trail[i];
           const frac = i / player.trail.length;
-          const color = player.dashTime > 0 ? '#ffcf4a' : '#ff4558';
           ctx.fillStyle = player.dashTime > 0
-            ? `rgba(255, 207, 74, ${frac * 0.52})`
-            : `rgba(255, 69, 88, ${frac * 0.34})`;
-          ctx.shadowBlur = 14 * frac;
-          ctx.shadowColor = color;
+            ? `rgba(255, 207, 74, ${frac * 0.45})`
+            : `rgba(255, 69, 88, ${frac * 0.28})`;
           ctx.beginPath();
           ctx.arc(t.x, t.y, t.r * frac, 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.restore();
 
-        // Player: Crying Red Bird! (crisp original sprite, glow on border rings only)
+        // Player: Crying Red Bird!
         if (state !== 'gameover') {
-          const auraColor = player.dashTime > 0 ? '#ffcf4a' : '#ff4558';
           ctx.save();
           ctx.translate(player.x, player.y);
           ctx.rotate(player.tilt);
 
-          // Noise-canceling shield ring with crisp border glow
+          // Noise-canceling shield ring
           if (player.shield > 0) {
-            ctx.save();
-            ctx.shadowBlur = 20;
-            ctx.shadowColor = '#44e8ff';
-            ctx.strokeStyle = `rgba(110, 240, 255, ${0.45 + Math.min(player.shield, 4) * 0.14})`;
+            ctx.strokeStyle = `rgba(68, 232, 255, ${0.32 + Math.min(player.shield, 4) * 0.14})`;
             ctx.lineWidth = 3;
             ctx.beginPath();
             ctx.arc(0, 0, player.r + 7, 0, Math.PI * 2);
             ctx.stroke();
-            ctx.restore();
           }
 
           const blink = player.invuln > 0 && Math.floor(elapsed * 16) % 2 === 0;
           ctx.globalAlpha = blink ? 0.55 : 1;
 
-          // Outer border glow ring only (no center fill wash)
-          ctx.save();
-          ctx.shadowBlur = player.dashTime > 0 ? 34 : 24;
-          ctx.shadowColor = auraColor;
-          ctx.strokeStyle = auraColor;
-          ctx.lineWidth = 4;
+          // Glow ring
+          ctx.shadowBlur = player.dashTime > 0 ? 28 : 18;
+          ctx.shadowColor = player.dashTime > 0 ? '#ffcf4a' : '#ff4558';
+          ctx.fillStyle = player.dashTime > 0 ? '#ffcf4a' : '#ff4558';
           ctx.beginPath();
-          ctx.arc(0, 0, player.r + 1.5, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
+          ctx.arc(0, 0, player.r + 2.5, 0, Math.PI * 2);
+          ctx.fill();
           ctx.shadowBlur = 0;
 
-          // Clip and draw uploaded red bird image cleanly at high quality
+          // Clip and draw uploaded red bird image cleanly
           ctx.save();
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = 'high';
           ctx.beginPath();
           ctx.arc(0, 0, player.r, 0, Math.PI * 2);
           ctx.clip();
@@ -1884,89 +2192,28 @@
           ctx.restore();
         }
 
-        // Particles — glowing additive sparks
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
+        // Particles
         for (const p of particles) {
           ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
           ctx.fillStyle = p.color;
-          ctx.shadowBlur = 14;
-          ctx.shadowColor = p.color;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size * 0.65, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, p.size * 0.6, 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.restore();
         ctx.globalAlpha = 1;
 
-        // Floating texts — crisp text without blur
+        // Floating texts
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         for (const t of floatingTexts) {
-          ctx.save();
           ctx.globalAlpha = Math.max(0, t.life / t.maxLife);
           ctx.font = `800 ${t.size}px "Noto Sans TC", Inter, system-ui, sans-serif`;
           ctx.fillStyle = '#120a1c';
           ctx.fillText(t.text, t.x + 1, t.y + 1);
           ctx.fillStyle = t.color;
           ctx.fillText(t.text, t.x, t.y);
-          ctx.restore();
         }
         ctx.globalAlpha = 1;
-
-        // === Offscreen Optical Bloom Pass — OUTER BORDER RINGS ONLY ===
-        const bw = bloomCanvas.width;
-        const bh = bloomCanvas.height;
-        bloomCtx.clearRect(0, 0, bw, bh);
-        bloomCtx.save();
-        bloomCtx.scale(bw / width, bh / height);
-        bloomCtx.translate(shakeX, shakeY);
-        for (const c of cores) {
-          const s = 1 + Math.sin(c.pulse) * 0.14;
-          bloomCtx.strokeStyle = '#4dff9e';
-          bloomCtx.lineWidth = 4.5;
-          bloomCtx.beginPath();
-          bloomCtx.arc(c.x, c.y, c.r * s, 0, Math.PI * 2);
-          bloomCtx.stroke();
-        }
-        for (const p of pickups) {
-          const s = 1 + Math.sin(p.pulse) * 0.12;
-          bloomCtx.strokeStyle = '#44e8ff';
-          bloomCtx.lineWidth = 4.5;
-          bloomCtx.beginPath();
-          bloomCtx.arc(p.x, p.y, p.r * s, 0, Math.PI * 2);
-          bloomCtx.stroke();
-        }
-        for (const e of enemies) {
-          bloomCtx.strokeStyle = e.color;
-          bloomCtx.lineWidth = 4.5;
-          bloomCtx.beginPath();
-          bloomCtx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
-          bloomCtx.stroke();
-        }
-        if (state !== 'gameover') {
-          bloomCtx.strokeStyle = player.dashTime > 0 ? '#ffcf4a' : '#ff4558';
-          bloomCtx.lineWidth = player.dashTime > 0 ? 6 : 4.5;
-          bloomCtx.beginPath();
-          bloomCtx.arc(player.x, player.y, player.r + 2, 0, Math.PI * 2);
-          bloomCtx.stroke();
-          if (player.shield > 0) {
-            bloomCtx.strokeStyle = '#44e8ff';
-            bloomCtx.lineWidth = 3.5;
-            bloomCtx.beginPath();
-            bloomCtx.arc(player.x, player.y, player.r + 7, 0, Math.PI * 2);
-            bloomCtx.stroke();
-          }
-        }
-        bloomCtx.restore();
-
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 0.5;
-        ctx.filter = 'blur(10px)';
-        ctx.drawImage(bloomCanvas, 0, 0, width, height);
-        ctx.restore();
-
         ctx.restore();
       }
 
@@ -1994,6 +2241,9 @@
         if (e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
           ensureAudio();
           triggerDash();
+        } else if (e.code === 'KeyE') {
+          ensureAudio();
+          triggerPulse();
         } else if (e.code === 'KeyP') {
           togglePause();
         } else if (e.code === 'KeyM') {
@@ -2068,6 +2318,18 @@
       };
       btnDash.addEventListener('pointerdown', onDashTrigger);
       btnDash.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+
+      const onPulseTrigger = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        ensureAudio();
+        triggerPulse();
+      };
+      btnPulse.addEventListener('pointerdown', onPulseTrigger);
+      btnPulse.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
       });
