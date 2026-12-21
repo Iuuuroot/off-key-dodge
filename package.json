@@ -1,0 +1,13 @@
+{
+  "name": "off-key-dodge",
+  "version": "1.0.0",
+  "description": "Off-Key Dodge 2D HTML5 Canvas Arcade Game (Android APK via Capacitor)",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
