@@ -28,6 +28,11 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
       - name: Ensure www folder has latest index.html
         run: |
           mkdir -p www
@@ -43,14 +48,80 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Build Debug APK
-        working-directory: android
+      - name: Auto-bump Android versionCode and versionName
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          python3 - << 'PY'
+          import re
+          from pathlib import Path
+          gradle = Path("android/app/build.gradle")
+          txt = gradle.read_text(encoding="utf-8")
+          run_num = "${{ github.run_number }}"
+          txt = re.sub(r"versionCode\s+\d+", f"versionCode {run_num}", txt, count=1)
+          txt = re.sub(r'versionName\s+"[^"]+"', f'versionName "1.0.{run_num}"', txt, count=1)
+          gradle.write_text(txt, encoding="utf-8")
+          print(f"Bumped to versionCode={run_num}, versionName=1.0.{run_num}")
+          PY
 
-      - name: Copy APK with clean release name
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Off-Key-Dodge.apk
+      - name: Apply custom icon.png if present
+        run: |
+          if [ -f icon.png ]; then
+            pip install --quiet Pillow
+            python3 - << 'PY'
+            from pathlib import Path
+            from PIL import Image, ImageDraw
+            src = Image.open("icon.png").convert("RGBA")
+            w, h = src.size
+            side = min(w, h)
+            sq = src.crop(((w - side)//2, (h - side)//2, (w + side)//2, (h + side)//2))
+            sizes = {
+                "mipmap-mdpi": 48,
+                "mipmap-hdpi": 72,
+                "mipmap-xhdpi": 96,
+                "mipmap-xxhdpi": 144,
+                "mipmap-xxxhdpi": 192,
+            }
+            res = Path("android/app/src/main/res")
+            for folder, px in sizes.items():
+                d = res / folder
+                d.mkdir(parents=True, exist_ok=True)
+                img = sq.resize((px, px), Image.Resampling.LANCZOS)
+                img.save(d / "ic_launcher.png")
+                img.save(d / "ic_launcher_foreground.png")
+                mask = Image.new("L", (px, px), 0)
+                ImageDraw.Draw(mask).ellipse((0, 0, px - 1, px - 1), fill=255)
+                rnd = Image.new("RGBA", (px, px), (0, 0, 0, 0))
+                rnd.paste(img, (0, 0), mask)
+                rnd.save(d / "ic_launcher_round.png")
+            print("Applied custom icon.png to all mipmap densities!")
+            PY
+          else
+            echo "No icon.png found in repo root — keeping default Capacitor icon."
+          fi
+
+      - name: Build Signed Release APK (or Debug fallback)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          cd android
+          chmod +x gradlew
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            echo "Signing key secrets detected — building signed Release APK for overwrite updates..."
+            echo "$KEYSTORE_B64" | base64 --decode > app/release.keystore
+            ./gradlew assembleRelease --no-daemon \
+              -Pandroid.injected.signing.store.file="$(pwd)/app/release.keystore" \
+              -Pandroid.injected.signing.store.password="$KEYSTORE_PASS" \
+              -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="$KEY_PASS"
+            cp app/build/outputs/apk/release/app-release.apk ../Off-Key-Dodge.apk
+            rm -f app/release.keystore
+          else
+            echo "No signing secrets found yet — falling back to Debug APK."
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../Off-Key-Dodge.apk
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -65,7 +136,7 @@ jobs:
           tag_name: v1.0.${{ github.run_number }}
           name: Off-Key Dodge v1.0.${{ github.run_number }}
           body: |
-            Android APK build of **Off-Key Dodge**!
+            Android APK build of **Off-Key Dodge** (`v1.0.${{ github.run_number }}`)!
             - Includes custom looping background music & metal pipe impact SFX
             - Mobile-ready PWA layout, bottom-center virtual joystick & 3s Speed Boost
             - Bilingual UI (English / Traditional Chinese)
