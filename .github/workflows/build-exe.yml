@@ -1,0 +1,49 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pywebview and PyInstaller
+        run: pip install pywebview pyinstaller
+
+      - name: Build Off-Key-Dodge.exe
+        run: pyinstaller --onefile --windowed --name Off-Key-Dodge --add-data "index.html;." desktop.py
+
+      - name: Upload EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Off-Key-Dodge-Windows-EXE
+          path: dist/Off-Key-Dodge.exe
+          retention-days: 30
+
+      - name: Publish Windows Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-latest
+          name: Off-Key Dodge (Windows PC .exe)
+          body: |
+            Standalone Windows desktop version of **Off-Key Dodge** (`Off-Key-Dodge.exe`)!
+            - Built automatically via GitHub Actions (`windows-latest` + `pywebview` + PyInstaller)
+            - Includes embedded looping BGM & metal pipe impact SFX
+            - Double-click to play offline — no Python or browser setup needed
+          files: dist/Off-Key-Dodge.exe
+          make_latest: "false"
