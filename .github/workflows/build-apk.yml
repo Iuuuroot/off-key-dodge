@@ -6,6 +6,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -20,7 +23,7 @@ jobs:
           node-version: 20
 
       - name: Setup Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
@@ -46,9 +49,25 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
+      - name: Copy APK with clean release name
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Off-Key-Dodge.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Off-Key-Dodge-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: Off-Key-Dodge.apk
           retention-days: 30
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Off-Key Dodge v1.0.${{ github.run_number }}
+          body: |
+            Android APK build of **Off-Key Dodge**!
+            - Includes custom looping background music & metal pipe impact SFX
+            - Mobile-ready PWA layout, bottom-center virtual joystick & 3s Speed Boost
+            - Bilingual UI (English / Traditional Chinese)
+          files: Off-Key-Dodge.apk
+          make_latest: "true"
