@@ -708,6 +708,132 @@
       font-weight: 700;
       color: var(--cyan);
     }
+
+    /* === Fix: Non-overlapping Buttons & Toast Notification === */
+    .toast {
+      top: calc(max(10px, env(safe-area-inset-top)) + 64px);
+      bottom: auto;
+      transform: translateX(-50%) translateY(-10px);
+      max-width: min(92vw, 420px);
+      text-align: center;
+      line-height: 1.35;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+    @media (max-width: 640px) {
+      .touch-controls {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        bottom: max(20px, calc(env(safe-area-inset-bottom) + 14px));
+        right: max(12px, calc(env(safe-area-inset-right) + 8px));
+      }
+      .dash-btn {
+        width: 68px;
+        height: 68px;
+        font-size: 11.5px;
+      }
+      .pulse-btn {
+        width: 58px;
+        height: 58px;
+        font-size: 10.5px;
+      }
+      .joystick-zone {
+        width: 112px;
+        height: 112px;
+        bottom: max(16px, calc(env(safe-area-inset-bottom) + 10px));
+      }
+      .toast {
+        top: calc(max(10px, env(safe-area-inset-top)) + 114px);
+        bottom: auto;
+        font-size: 12px;
+        padding: 7px 14px;
+        max-width: calc(100vw - 24px);
+      }
+      .status-strip {
+        top: calc(max(10px, env(safe-area-inset-top)) + 114px);
+      }
+    }
+    @media (max-width: 390px) {
+      .joystick-zone { width: 102px; height: 102px; }
+      .dash-btn { width: 62px; height: 62px; font-size: 11px; }
+      .pulse-btn { width: 54px; height: 54px; font-size: 10px; }
+    }
+
+    /* === Ultimate Edition Additions (Boss, Fever, Top 5 Board) === */
+    .status-chip.fever {
+      border-color: rgba(255, 207, 74, 0.9);
+      background: linear-gradient(90deg, rgba(255, 136, 46, 0.92), rgba(255, 207, 74, 0.92));
+      color: #1c1004;
+      box-shadow: 0 0 18px rgba(255, 207, 74, 0.55);
+    }
+    .status-chip.boss {
+      border-color: rgba(255, 69, 88, 0.85);
+      background: rgba(58, 12, 26, 0.9);
+      color: #ffb3be;
+    }
+    .lb-box {
+      margin: 10px 0 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      text-align: left;
+    }
+    .lb-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 6px;
+      letter-spacing: 0.03em;
+    }
+    .lb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+      color: var(--text);
+    }
+    .lb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 6px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .lb-row .lb-rank {
+      font-weight: 800;
+      color: var(--gold);
+      min-width: 24px;
+    }
+    .lb-row .lb-score {
+      font-weight: 800;
+      color: #fff;
+      flex: 1;
+    }
+    .lb-row .lb-meta {
+      font-size: 10.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .lb-empty {
+      font-size: 11px;
+      color: var(--muted);
+      padding: 2px 0;
+    }
+    .menu-tool-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .menu-tool-row .btn-secondary {
+      margin-top: 0;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
   </style>
 </head>
 <body>
@@ -740,6 +866,8 @@
     <div class="status-strip">
       <div id="chipSlowMo" class="status-chip hidden">📼 0.0s</div>
       <div id="chipMagnet" class="status-chip magnet hidden">🧲 0.0s</div>
+      <div id="chipFever" class="status-chip fever hidden">🔥 FEVER 0.0s</div>
+      <div id="chipBoss" class="status-chip boss hidden">🔊 BOSS HP 3</div>
     </div>
 
     <canvas id="gameCanvas"></canvas>
@@ -823,6 +951,10 @@
             <div id="goCombo" class="v" style="color: var(--pink);">x1</div>
           </div>
         </div>
+        <div class="lb-box">
+          <div id="goLbTitle" class="lb-title">🏆 本地 Top 5 戰績</div>
+          <div id="goLbList" class="lb-list"></div>
+        </div>
         <button id="btnRestart" class="btn-primary" type="button">再撐一把</button>
         <button id="btnMenuFromOver" class="btn-secondary" type="button">回主選單換難度</button>
         <button id="btnBgmFromOver" class="btn-secondary" type="button">🎵 換背景音樂 (3 首可選)</button>
@@ -871,6 +1003,13 @@
           <input id="bgmVolSlider" type="range" min="0" max="100" value="42" />
           <span id="bgmVolVal" class="bgm-vol-val">42%</span>
         </div>
+        <div class="lb-box">
+          <div id="menuLbTitle" class="lb-title">🏆 本地 Top 5 戰績</div>
+          <div id="menuLbList" class="lb-list"></div>
+        </div>
+        <div class="menu-tool-row">
+          <button id="btnFullscreenMenu" class="btn-secondary" type="button">⛶ 全螢幕 (F)</button>
+        </div>
         <button id="btnCloseMenu" class="btn-primary" type="button">完成並返回</button>
         <button id="btnBackHomeFromMenu" class="btn-secondary" type="button">回主畫面選難度</button>
       </div>
@@ -884,6 +1023,7 @@
       const LANG_KEY = 'offkey_dodge_lang_v1';
       const BGM_KEY = 'offkey_dodge_bgm_v1';
       const BGM_VOL_KEY = 'offkey_dodge_bgm_vol_v1';
+      const TOP5_KEY = 'offkey_dodge_top5_v1';
 
       const I18N = {
         zh: {
@@ -967,7 +1107,19 @@
           bgmVolLabel: '音樂音量',
           btnCloseMenu: '完成並返回',
           btnBackHome: '回主畫面選難度',
-          bgmSwitchedToast: (name) => `背景音樂已切換：${name}`
+          bgmSwitchedToast: (name) => `背景音樂已切換：${name}`,
+          lbTitle: '🏆 本地 Top 5 戰績',
+          lbEmpty: '還沒紀錄，快打一場留名！',
+          btnFullscreen: '⛶ 全螢幕 (F)',
+          feverChip: (t) => `🔥 狂熱 2x ${t}s`,
+          feverToast: '🔥 15 連擊！狂熱模式 2x 分數啟動 8 秒！',
+          bossChip: (hp) => `🔊 走音評審 HP ${hp}`,
+          bossWarnToast: '⚠ 走音評審登場！用加速衝撞或脈衝打爆他！',
+          bossHitText: (hp) => `評審受創！剩餘 HP ${hp}`,
+          bossKillToast: (pts) => `💥 擊倒走音評審！+${pts} 分、+1 護盾、脈衝全滿！`,
+          bossName: '走音評審',
+          bossShotName: '破音衝擊波',
+          fsUnavailableToast: '此視窗不支援全螢幕切換'
         },
         en: {
           pageTitle: 'Off-Key Dodge — Red Bird vs Bad Songs',
@@ -1050,7 +1202,19 @@
           bgmVolLabel: 'BGM Volume',
           btnCloseMenu: 'Done & Back',
           btnBackHome: 'Main Screen / Difficulty',
-          bgmSwitchedToast: (name) => `BGM switched to: ${name}`
+          bgmSwitchedToast: (name) => `BGM switched to: ${name}`,
+          lbTitle: '🏆 Local Top 5 Runs',
+          lbEmpty: 'No records yet — play a round!',
+          btnFullscreen: '⛶ Fullscreen (F)',
+          feverChip: (t) => `🔥 FEVER 2x ${t}s`,
+          feverToast: '🔥 x15 Combo! FEVER 2x score for 8 seconds!',
+          bossChip: (hp) => `🔊 OFF-KEY BOSS HP ${hp}`,
+          bossWarnToast: '⚠ Off-Key Boss arrived! Ram with Boost or Pulse!',
+          bossHitText: (hp) => `BOSS HIT! HP ${hp}`,
+          bossKillToast: (pts) => `💥 Boss defeated! +${pts} pts, +1 Shield, FULL Pulse!`,
+          bossName: 'Off-Key Boss',
+          bossShotName: 'Boss Shockwave',
+          fsUnavailableToast: 'Fullscreen is not supported in this view'
         }
       };
 
@@ -1143,6 +1307,11 @@
       const btnBackHomeFromMenu = document.getElementById('btnBackHomeFromMenu');
       const bgmVolSlider = document.getElementById('bgmVolSlider');
       const bgmVolVal = document.getElementById('bgmVolVal');
+      const chipFever = document.getElementById('chipFever');
+      const chipBoss = document.getElementById('chipBoss');
+      const menuLbList = document.getElementById('menuLbList');
+      const goLbList = document.getElementById('goLbList');
+      const btnFullscreenMenu = document.getElementById('btnFullscreenMenu');
       const btnStart = document.getElementById('btnStart');
       const btnResume = document.getElementById('btnResume');
       const btnRestart = document.getElementById('btnRestart');
@@ -1215,6 +1384,10 @@
         document.getElementById('bgmVolLabel').textContent = d.bgmVolLabel;
         btnCloseMenu.textContent = d.btnCloseMenu;
         btnBackHomeFromMenu.textContent = d.btnBackHome;
+        document.getElementById('menuLbTitle').textContent = d.lbTitle;
+        document.getElementById('goLbTitle').textContent = d.lbTitle;
+        btnFullscreenMenu.textContent = d.btnFullscreen;
+        renderAllLeaderboards();
         renderBgmMenuUI();
         document.getElementById('hintTouch').textContent = d.hintTouch;
         btnStart.textContent = d.btnStart;
@@ -1468,6 +1641,74 @@
         }
       }
 
+      function loadTop5() {
+        try {
+          const raw = localStorage.getItem(TOP5_KEY);
+          if (!raw) return [];
+          const arr = JSON.parse(raw);
+          return Array.isArray(arr) ? arr.slice(0, 5) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveTop5(list) {
+        try {
+          localStorage.setItem(TOP5_KEY, JSON.stringify(list.slice(0, 5)));
+        } catch {}
+      }
+
+      function recordTop5(runScore, runCombo, runGraze, diffKey) {
+        const cleanScore = Math.floor(Number(runScore) || 0);
+        if (cleanScore <= 0) return;
+        top5Records = loadTop5();
+        top5Records.push({
+          score: cleanScore,
+          combo: Math.max(1, Math.floor(Number(runCombo) || 1)),
+          graze: Math.max(0, Math.floor(Number(runGraze) || 0)),
+          diff: diffKey || 'normal'
+        });
+        top5Records.sort((a, b) => b.score - a.score);
+        top5Records = top5Records.slice(0, 5);
+        saveTop5(top5Records);
+      }
+
+      function renderTop5Into(el) {
+        if (!el) return;
+        const d = t();
+        const list = loadTop5();
+        if (!list.length) {
+          el.innerHTML = `<div class="lb-empty">${d.lbEmpty}</div>`;
+          return;
+        }
+        el.innerHTML = list.map((r, i) => {
+          const diffLbl = d.diffShort[r.diff] || r.diff;
+          const sc = Number(r.score || 0).toLocaleString();
+          return `<div class="lb-row"><span class="lb-rank">#${i + 1}</span><span class="lb-score">${sc}</span><span class="lb-meta">x${r.combo} ・ ${d.grazeLbl} ${r.graze} ・ ${diffLbl}</span></div>`;
+        }).join('');
+      }
+
+      function renderAllLeaderboards() {
+        renderTop5Into(menuLbList);
+        renderTop5Into(goLbList);
+      }
+
+      function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            if (document.documentElement && document.documentElement.requestFullscreen) {
+              document.documentElement.requestFullscreen().catch(() => showToast(t().fsUnavailableToast));
+            } else {
+              showToast(t().fsUnavailableToast);
+            }
+          } else if (document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+        } catch {
+          showToast(t().fsUnavailableToast);
+        }
+      }
+
       function saveBest(val) {
         try {
           localStorage.setItem(STORAGE_KEY, String(Math.floor(val)));
@@ -1584,6 +1825,11 @@
       let nextWaveTime = 32;
       let waveWarnShown = false;
       let milestoneFlags = new Set();
+      let feverTime = 0;
+      let feverTriggeredForCombo = false;
+      let boss = null;
+      let nextBossTime = 55;
+      let top5Records = [];
 
       function initBgNotes() {
         bgNotes = [];
@@ -1639,6 +1885,10 @@
         nextWaveTime = 32;
         waveWarnShown = false;
         milestoneFlags = new Set();
+        feverTime = 0;
+        feverTriggeredForCombo = false;
+        boss = null;
+        nextBossTime = 55;
         boostReady = true;
         boostChargeTarget = 0;
         player = {
@@ -1668,6 +1918,10 @@
         if (slowMoTime > 0) chipSlowMo.textContent = t().slowMoChip(slowMoTime.toFixed(1));
         chipMagnet.classList.toggle('hidden', magnetTime <= 0);
         if (magnetTime > 0) chipMagnet.textContent = t().magnetChip(magnetTime.toFixed(1));
+        chipFever.classList.toggle('hidden', feverTime <= 0);
+        if (feverTime > 0) chipFever.textContent = t().feverChip(feverTime.toFixed(1));
+        chipBoss.classList.toggle('hidden', !boss);
+        if (boss) chipBoss.textContent = t().bossChip(boss.hp);
         if (pulseCharge >= 100) {
           btnPulse.classList.remove('cooling');
           btnPulse.textContent = t().pulse;
@@ -1778,6 +2032,9 @@
           score += gained;
           addFloatingText(player.x, player.y - 28, t().pulseCastText(cleared, gained), '#e4d4ff', 16);
         }
+        if (boss && Math.hypot(boss.x - player.x, boss.y - player.y) <= maxR + boss.r) {
+          damageBoss(1);
+        }
       }
 
       function spawnSpecialPickup() {
@@ -1821,6 +2078,48 @@
         }
         showToast(t().waveToast);
         triggerShake(5, 0.22);
+      }
+
+      function spawnBoss() {
+        const edge = Math.floor(Math.random() * 4);
+        let x = width * 0.5, y = -56;
+        if (edge === 1) { x = width + 56; y = height * 0.3; }
+        else if (edge === 2) { x = width * 0.5; y = height + 56; }
+        else if (edge === 3) { x = -56; y = height * 0.3; }
+        boss = {
+          x, y,
+          r: 40,
+          hp: 3,
+          maxHp: 3,
+          shotTimer: 2.2,
+          hitCooldown: 0,
+          wobble: 0
+        };
+        showToast(t().bossWarnToast);
+        triggerShake(8, 0.32);
+      }
+
+      function damageBoss(amount = 1) {
+        if (!boss || boss.hitCooldown > 0) return;
+        boss.hp -= amount;
+        boss.hitCooldown = 0.65;
+        triggerShake(11, 0.3);
+        sfxPipeHit(0.75);
+        spawnParticles(boss.x, boss.y, '#ffcf4a', 22, 220);
+        if (boss.hp <= 0) {
+          const pts = Math.round(400 * currentDiff.scoreMult * (feverTime > 0 ? 2 : 1));
+          score += pts;
+          player.shield = Math.min(4, player.shield + 1);
+          pulseCharge = 100;
+          pulseWasReady = true;
+          spawnParticles(boss.x, boss.y, '#ff4558', 42, 300);
+          spawnParticles(boss.x, boss.y, '#ffcf4a', 32, 260);
+          showToast(t().bossKillToast(pts));
+          addFloatingText(boss.x, boss.y - 24, `+${pts}`, '#ffcf4a', 18);
+          boss = null;
+        } else {
+          addFloatingText(boss.x, boss.y - 38, t().bossHitText(boss.hp), '#ff7597', 15);
+        }
       }
 
       function checkMilestones() {
@@ -1950,6 +2249,7 @@
         if (state === 'playing') pauseBGM();
         renderBgmMenuUI();
         setState('menu');
+        renderAllLeaderboards();
       }
 
       function closeMenu() {
@@ -1987,6 +2287,8 @@
         goBest.textContent = Math.floor(bestScore).toLocaleString();
         goCombo.textContent = `x${maxCombo}`;
         goCause.textContent = t().goCause(getSongLabel(lastHitSongObj));
+        recordTop5(score, maxCombo, grazeCount, currentDiffKey);
+        renderAllLeaderboards();
         setState('gameover');
       }
 
@@ -2022,6 +2324,7 @@
 
         elapsed += dt;
         score += dt * (4 + combo * 1) * currentDiff.scoreMult;
+        if (feverTime > 0) score += dt * (4 + combo * 1) * currentDiff.scoreMult;
 
         const newTier = Math.floor(score / 1000);
         if (newTier > lastSpeedTier) {
@@ -2075,11 +2378,75 @@
 
         if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
         if (slowMoTime > 0) slowMoTime = Math.max(0, slowMoTime - dt);
+        if (feverTime > 0) feverTime = Math.max(0, feverTime - dt);
+        if (combo >= 15 && !feverTriggeredForCombo) {
+          feverTriggeredForCombo = true;
+          feverTime = 8.0;
+          showToast(t().feverToast);
+          spawnParticles(player.x, player.y, '#ffcf4a', 28, 230);
+        } else if (combo < 10) {
+          feverTriggeredForCombo = false;
+        }
         if (magnetTime > 0) magnetTime = Math.max(0, magnetTime - dt);
         addPulseCharge(dt * 2.2);
         if (elapsed >= nextWaveTime) {
           spawnChoirWave();
           nextWaveTime += 32;
+        }
+        if (!boss && elapsed >= nextBossTime) {
+          spawnBoss();
+          nextBossTime += 55;
+        }
+        if (boss) {
+          boss.wobble += dt * 4.5;
+          if (boss.hitCooldown > 0) boss.hitCooldown = Math.max(0, boss.hitCooldown - dt);
+          const ba = Math.atan2(player.y - boss.y, player.x - boss.x);
+          const bSpeed = (slowMoTime > 0 ? 32 : 70) * currentDiff.speedMult;
+          boss.x += Math.cos(ba) * bSpeed * dt;
+          boss.y += Math.sin(ba) * bSpeed * dt;
+          boss.shotTimer -= dt * (slowMoTime > 0 ? 0.5 : 1);
+          if (boss.shotTimer <= 0) {
+            boss.shotTimer = 2.6;
+            const ringCount = 6;
+            const shotSpeed = 128 * currentDiff.speedMult;
+            for (let k = 0; k < ringCount; k++) {
+              const ang = ba + (k / ringCount) * Math.PI * 2;
+              enemies.push({
+                type: 'drifter',
+                symbol: '🔊',
+                label: '破音衝擊波',
+                en: 'Boss Shockwave',
+                color: '#ff4558',
+                x: boss.x,
+                y: boss.y,
+                vx: Math.cos(ang) * shotSpeed,
+                vy: Math.sin(ang) * shotSpeed,
+                r: 16,
+                rot: 0,
+                wobble: k * 0.4,
+                life: 8
+              });
+            }
+          }
+          if (boss && Math.hypot(player.x - boss.x, player.y - boss.y) < player.r + boss.r - 6) {
+            if (player.dashTime > 0) {
+              damageBoss(1);
+            } else if (player.invuln <= 0) {
+              lastHitSongObj = { label: t().bossName, en: t().bossName };
+              if (player.shield > 0) {
+                player.shield -= 1;
+                player.invuln = 1.5;
+                combo = Math.max(1, Math.floor(combo / 2));
+                sfxShieldBreak();
+                triggerShake(11, 0.34);
+                spawnParticles(player.x, player.y, '#ff4558', 26, 220);
+                addFloatingText(player.x, player.y - 16, t().shieldBreak(t().bossName), '#ff7597', 15);
+              } else {
+                endGame();
+                return;
+              }
+            }
+          }
         }
         for (let i = pulseWaves.length - 1; i >= 0; i--) {
           const w = pulseWaves[i];
@@ -2195,7 +2562,7 @@
               addPulseCharge(10);
               sfxGraze();
               spawnParticles(e.x, e.y, '#c79bff', 6, 110);
-              addFloatingText(player.x, player.y - 26, t().grazeText(pts), '#c79bff', 13);
+              addFloatingText(player.x + (Math.random() - 0.5) * 28, player.y - player.r - 20, t().grazeText(pts), '#c79bff', 13);
               checkMilestones();
             }
           }
@@ -2329,6 +2696,47 @@
           ctx.save();
           ctx.fillStyle = 'rgba(120, 72, 220, 0.14)';
           ctx.fillRect(-24, -24, width + 48, height + 48);
+          ctx.restore();
+        }
+        if (feverTime > 0) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(255, 207, 74, ${0.42 + Math.sin(elapsed * 10) * 0.18})`;
+          ctx.lineWidth = 10;
+          ctx.strokeRect(2, 2, width - 4, height - 4);
+          ctx.restore();
+        }
+        if (boss) {
+          ctx.save();
+          ctx.translate(boss.x, boss.y);
+          // Boss HP arc ring
+          const hpFrac = Math.max(0, boss.hp / boss.maxHp);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.arc(0, 0, boss.r + 10, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = boss.hitCooldown > 0 ? '#ffffff' : '#ff4558';
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.arc(0, 0, boss.r + 10, -Math.PI / 2, -Math.PI / 2 + hpFrac * Math.PI * 2);
+          ctx.stroke();
+          // Boss body
+          ctx.fillStyle = boss.hitCooldown > 0 ? 'rgba(255, 220, 120, 0.92)' : 'rgba(42, 10, 26, 0.95)';
+          ctx.beginPath();
+          ctx.arc(0, 0, boss.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#ff4558';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, boss.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.font = '32px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🔊', 0, 2);
+          ctx.font = '800 12px "Noto Sans TC", Inter, system-ui, sans-serif';
+          ctx.fillStyle = '#ffe1e6';
+          ctx.fillText(t().bossName, 0, boss.r + 22);
           ctx.restore();
         }
         for (const sp of specialPickups) {
@@ -2590,6 +2998,8 @@
           togglePause();
         } else if (e.code === 'KeyB') {
           openMenu();
+        } else if (e.code === 'KeyF') {
+          toggleFullscreen();
         } else if (e.code === 'KeyM') {
           muted = !muted;
           btnMute.textContent = muted ? t().sfxOff : t().sfxOn;
@@ -2636,6 +3046,7 @@
       btnBgmFromPause.addEventListener('click', openMenu);
       btnBgmFromOver.addEventListener('click', openMenu);
       btnCloseMenu.addEventListener('click', closeMenu);
+      btnFullscreenMenu.addEventListener('click', toggleFullscreen);
       btnBackHomeFromMenu.addEventListener('click', () => {
         stopPreviewAudio();
         pauseBGM();
