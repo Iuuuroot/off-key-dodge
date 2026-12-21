@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0a0712" />
+  <title>Off-Key Dodge — 紅鳥摀耳躲破音</title>
+  <style>
+    :root {
+      --bg-0: #0a0712;
+      --bg-1: #180d24;
+      --panel: rgba(20, 14, 34, 0.84);
+      --border: rgba(255, 118, 152, 0.28);
+      --red: #ff4558;
+      --pink: #ff4da6;
+      --gold: #ffcf4a;
+      --cyan: #44e8ff;
+      --green: #4dff9e;
+      --text: #fff5f7;
+      --muted: #b5a7c8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      -webkit-user-select: none;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 69, 88, 0.16), transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(68, 232, 255, 0.12), transparent 48%),
+        linear-gradient(160deg, var(--bg-1) 0%, var(--bg-0) 65%);
+      color: var(--text);
+      font-family: "Inter", "Noto Sans TC", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .hud {
+      position: absolute;
+      top: max(10px, env(safe-area-inset-top));
+      left: max(10px, env(safe-area-inset-left));
+      right: max(10px, env(safe-area-inset-right));
+      z-index: 12;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.42);
+    }
+
+    .pill .label {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .pill .val {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+
+    .pill .val.red { color: var(--red); }
+    .pill .val.gold { color: var(--gold); }
+    .pill .val.cyan { color: var(--cyan); }
+    .pill .val.pink { color: var(--pink); }
+
+    .btn-icon {
+      cursor: pointer;
+      color: var(--text);
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-icon:hover {
+      border-color: var(--gold);
+      background: rgba(34, 24, 54, 0.96);
+    }
+
+    .btn-icon:active { transform: scale(0.95); }
+
+    .combo-bar-wrap {
+      position: absolute;
+      top: 56px;
+      left: 14px;
+      z-index: 12;
+      width: 150px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .combo-bar-wrap.active { opacity: 1; }
+
+    .combo-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--pink));
+      transition: width 0.08s linear;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      image-rendering: auto;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(7, 4, 14, 0.68);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: opacity 0.2s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 24px 22px 22px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(28, 18, 44, 0.96) 0%, rgba(15, 10, 26, 0.96) 100%);
+      border: 1px solid rgba(255, 110, 145, 0.4);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 42px rgba(255, 69, 88, 0.16);
+      text-align: center;
+    }
+
+    .hero-avatar {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid var(--red);
+      box-shadow: 0 0 28px rgba(255, 69, 88, 0.45);
+      background: #1a1026;
+    }
+
+    .hero-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-bottom: 8px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(255, 69, 88, 0.16);
+      border: 1px solid rgba(255, 69, 88, 0.42);
+      color: #ff8e9b;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 5.5vw, 36px);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      background: linear-gradient(90deg, #ff5f6d, var(--gold), var(--pink));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    .diff-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .diff-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .diff-btn {
+      cursor: pointer;
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .diff-btn .sub {
+      display: block;
+      margin-top: 2px;
+      font-size: 10px;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+
+    .diff-btn:hover {
+      border-color: rgba(255, 207, 74, 0.5);
+      color: var(--text);
+    }
+
+    .diff-btn.active {
+      color: #160c1f;
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--gold), #ff8e53);
+      box-shadow: 0 6px 18px rgba(255, 168, 74, 0.35);
+    }
+
+    .diff-btn.active.hell {
+      color: #fff;
+      background: linear-gradient(135deg, #ff2e63, #b5179e);
+      box-shadow: 0 6px 18px rgba(255, 46, 99, 0.42);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0 18px;
+    }
+
+    .stat-box {
+      padding: 10px 8px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .stat-box .k {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-box .v {
+      margin-top: 3px;
+      font-size: 19px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls-hint {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #fff;
+      background: linear-gradient(90deg, var(--red), var(--pink));
+      box-shadow: 0 10px 26px rgba(255, 69, 88, 0.4);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .start-lang-row {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      margin: 0 auto 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .lang-chip {
+      cursor: pointer;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .lang-chip.active {
+      background: linear-gradient(90deg, var(--cyan), #4e9cff);
+      color: #071222;
+      box-shadow: 0 4px 12px rgba(68, 232, 255, 0.32);
+    }
+
+    .joystick-zone {
+      position: absolute;
+      bottom: max(18px, calc(env(safe-area-inset-bottom) + 12px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 14;
+      width: clamp(112px, 30vw, 132px);
+      height: clamp(112px, 30vw, 132px);
+      border-radius: 50%;
+      background: rgba(18, 12, 30, 0.62);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(255, 255, 255, 0.06);
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .joystick-zone.hidden { display: none; }
+
+    .joystick-knob {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ff8c9a, var(--red));
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 4px 16px rgba(255, 69, 88, 0.5);
+      pointer-events: none;
+      transform: translate(0px, 0px);
+      transition: transform 0.05s linear;
+    }
+
+    .touch-controls {
+      position: absolute;
+      bottom: max(26px, calc(env(safe-area-inset-bottom) + 20px));
+      right: max(16px, calc(env(safe-area-inset-right) + 12px));
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dash-btn {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      border: 2px solid #38b6ff;
+      background: linear-gradient(145deg, rgba(16, 118, 255, 0.92), rgba(20, 74, 196, 0.92));
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      white-space: pre-line;
+      text-align: center;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 0 24px rgba(56, 182, 255, 0.55);
+      transition: transform 0.1s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+
+    .dash-btn:active { transform: scale(0.92); }
+    .dash-btn.active {
+      background: linear-gradient(145deg, rgba(255, 207, 74, 0.95), rgba(255, 136, 46, 0.95));
+      border-color: #fff2a6;
+      color: #1c1004;
+      box-shadow: 0 0 28px rgba(255, 207, 74, 0.72);
+    }
+    .dash-btn.cooling {
+      background: rgba(75, 82, 98, 0.88);
+      border-color: #6b7280;
+      color: #d1d5db;
+      opacity: 0.78;
+      box-shadow: none;
+      cursor: not-allowed;
+      font-size: 11px;
+      line-height: 1.15;
+    }
+    .dash-btn.hidden { display: none; }
+
+    .toast {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 30;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(22, 14, 34, 0.94);
+      border: 1px solid rgba(255, 207, 74, 0.45);
+      color: var(--gold);
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .hud { flex-direction: column; align-items: stretch; gap: 6px; }
+      .hud-group { justify-content: flex-start; gap: 5px; }
+      .hud-group:last-child { justify-content: flex-end; }
+      .pill { padding: 4px 9px; font-size: 11px; gap: 4px; }
+      .pill .label { font-size: 9.5px; }
+      .combo-bar-wrap { top: calc(max(10px, env(safe-area-inset-top)) + 64px); left: max(10px, env(safe-area-inset-left)); width: 116px; }
+      .card { padding: 20px 16px 18px; border-radius: 20px; }
+      .hero-avatar { width: 78px; height: 78px; margin-bottom: 10px; }
+      .dash-btn { width: 72px; height: 72px; font-size: 12px; }
+      .joystick-zone { bottom: max(14px, calc(env(safe-area-inset-bottom) + 10px)); }
+      .touch-controls { bottom: max(28px, calc(env(safe-area-inset-bottom) + 24px)); right: max(12px, calc(env(safe-area-inset-right) + 8px)); }
+      .joystick-knob { width: 46px; height: 46px; }
+    }
+    @media (max-width: 390px) {
+      .joystick-zone { width: 108px; height: 108px; }
+      .dash-btn { width: 64px; height: 64px; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Source sprite embedded locally so Canvas draws at high resolution without tainting -->
+  <img id="birdSprite" src="data:image/jpeg;base64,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" alt="Red Bird" style="display:none;" />
+
+  <div id="app">
+    <div class="hud">
+      <div class="hud-group">
+        <div class="pill"><span id="lblScore" class="label">Score</span><span id="hudScore" class="val gold">0</span></div>
+        <div class="pill"><span id="lblCombo" class="label">Combo</span><span id="hudCombo" class="val pink">x1</span></div>
+        <div class="pill"><span id="lblBest" class="label">Best</span><span id="hudBest" class="val">0</span></div>
+        <div class="pill"><span id="lblShield" class="label">耳塞護盾</span><span id="hudShield" class="val cyan">2</span></div>
+        <div class="pill"><span id="lblDiff" class="label">難度</span><span id="hudDiff" class="val red">普通</span></div>
+        <div class="pill"><span id="lblSpeed" class="label">音速</span><span id="hudSpeed" class="val cyan">1.0x</span></div>
+      </div>
+      <div class="hud-group">
+        <button id="btnLang" class="pill btn-icon" type="button" title="Switch Language">🌐 EN</button>
+        <button id="btnPause" class="pill btn-icon" type="button" title="暫停 (P)">⏸ 暫停</button>
+        <button id="btnMute" class="pill btn-icon" type="button" title="音效開關 (M)">🔊 音效</button>
+      </div>
+    </div>
+
+    <div id="comboBarWrap" class="combo-bar-wrap">
+      <div id="comboBarFill" class="combo-bar-fill"></div>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="joystickZone" class="joystick-zone hidden" aria-label="Virtual Joystick">
+      <div id="joystickKnob" class="joystick-knob"></div>
+    </div>
+
+    <div class="touch-controls">
+      <button id="btnDash" class="dash-btn hidden" type="button">衝刺</button>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <div id="startOverlay" class="overlay">
+      <div class="card">
+        <div class="hero-avatar">
+          <img id="heroPreview" alt="哭哭紅鳥" />
+        </div>
+        <div id="startBadge" class="badge">2D 高畫質街機版</div>
+        <h1 id="startTitle">破音閃避：紅鳥摀耳</h1>
+        <p id="startSubtitle" class="subtitle">快救救這隻快被難聽歌逼瘋的紅鳥！閃開各種走音、破音、KTV 咆哮，撿降噪耳機拉高 Combo。</p>
+        <div class="start-lang-row" role="group" aria-label="Language">
+          <button id="startLangZh" class="lang-chip active" type="button">繁體中文</button>
+          <button id="startLangEn" class="lang-chip" type="button">English</button>
+        </div>
+        <div id="diffLabel" class="diff-label">選擇難度</div>
+        <div class="diff-group">
+          <button class="diff-btn" data-diff="easy" type="button">
+            <span id="diffEasyName">輕微走音</span><span id="diffEasySub" class="sub">簡單・護盾 3</span>
+          </button>
+          <button class="diff-btn active" data-diff="normal" type="button">
+            <span id="diffNormalName">KTV 魔音</span><span id="diffNormalSub" class="sub">普通・護盾 2</span>
+          </button>
+          <button class="diff-btn hell" data-diff="hard" type="button">
+            <span id="diffHardName">耳膜爆裂</span><span id="diffHardSub" class="sub">煉獄・護盾 1</span>
+          </button>
+        </div>
+        <div class="controls-hint">
+          <span><span class="kbd">WASD</span> / <span class="kbd">↑↓←→</span> <span id="hintMove">閃躲</span></span>
+          <span><span class="kbd">Space</span> <span id="hintDash">摀耳衝刺撞爆破音</span></span>
+          <span id="hintTouch">手機可拖曳移動</span>
+        </div>
+        <button id="btnStart" class="btn-primary" type="button">開始逃離魔音</button>
+      </div>
+    </div>
+
+    <div id="pauseOverlay" class="overlay hidden">
+      <div class="card">
+        <div id="pauseBadge" class="badge">暫停中</div>
+        <h1 id="pauseTitle">先喘口氣</h1>
+        <p id="pauseSubtitle" class="subtitle">紅鳥已經幫你把耳朵先摀住了，準備好再繼續。</p>
+        <button id="btnResume" class="btn-primary" type="button">繼續遊戲</button>
+        <button id="btnMenuFromPause" class="btn-secondary" type="button">回主選單換難度</button>
+      </div>
+    </div>
+
+    <div id="gameOverOverlay" class="overlay hidden">
+      <div class="card">
+        <div class="hero-avatar">
+          <img id="goPreview" alt="紅鳥陣亡" />
+        </div>
+        <div id="goBadge" class="badge">耳膜已陣亡</div>
+        <h1 id="goTitle">被難聽歌擊沉</h1>
+        <p id="goCause" class="subtitle">紅鳥受不了剛剛那首大走音，直接原地破防。</p>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div id="goLblScore" class="k">本局分數</div>
+            <div id="goScore" class="v" style="color: var(--gold);">0</div>
+          </div>
+          <div class="stat-box">
+            <div id="goLblBest" class="k">最高紀錄</div>
+            <div id="goBest" class="v" style="color: var(--cyan);">0</div>
+          </div>
+          <div class="stat-box">
+            <div id="goLblCombo" class="k">最高 Combo</div>
+            <div id="goCombo" class="v" style="color: var(--pink);">x1</div>
+          </div>
+        </div>
+        <button id="btnRestart" class="btn-primary" type="button">再撐一把</button>
+        <button id="btnMenuFromOver" class="btn-secondary" type="button">回主選單換難度</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'offkey_dodge_best_v2';
+      const LANG_KEY = 'offkey_dodge_lang_v1';
+
+      const I18N = {
+        zh: {
+          pageTitle: 'Off-Key Dodge — 紅鳥摀耳躲破音',
+          score: 'Score',
+          combo: 'Combo',
+          best: 'Best',
+          shield: '耳塞護盾',
+          diff: '難度',
+          speed: '音速',
+          langBtn: '🌐 EN',
+          pause: '⏸ 暫停',
+          resumeHud: '▶ 繼續',
+          sfxOn: '🔊 音效',
+          sfxOff: '🔇 靜音',
+          dash: '加速',
+          startBadge: '2D 高畫質街機版',
+          startTitle: '破音閃避：紅鳥摀耳',
+          startSubtitle: '快救救這隻快被難聽歌逼瘋的紅鳥！閃開各種走音、破音、KTV 咆哮，撿降噪耳機拉高 Combo。',
+          diffLabel: '選擇難度',
+          diffEasyName: '輕微走音', diffEasySub: '簡單・護盾 3',
+          diffNormalName: 'KTV 魔音', diffNormalSub: '普通・護盾 2',
+          diffHardName: '耳膜爆裂', diffHardSub: '煉獄・護盾 1',
+          diffShort: { easy: '簡單', normal: '普通', hard: '煉獄' },
+          hintMove: '閃躲',
+          hintDash: '移動加速 3 秒 (每 500 分充能)',
+          hintTouch: '下方置中搖桿移動',
+          btnStart: '開始逃離魔音',
+          pauseBadge: '暫停中',
+          pauseTitle: '先喘口氣',
+          pauseSubtitle: '紅鳥已經幫你把耳朵先摀住了，準備好再繼續。',
+          btnResume: '繼續遊戲',
+          btnMenu: '回主選單換難度',
+          goBadge: '耳膜已陣亡',
+          goTitle: '被難聽歌擊沉',
+          goLblScore: '本局分數',
+          goLblBest: '最高紀錄',
+          goLblCombo: '最高 Combo',
+          btnRestart: '再撐一把',
+          startToast: (d) => `難度：${d}！加速持續 3 秒，再充能需 500 分！`,
+          boostReadyToast: '加速充能完成！可以再次加速了！',
+          boostActiveToast: '移動加速啟動！持續 3 秒！',
+          speedUpToast: (mult) => `突破千分！音符速度提升至 ${mult.toFixed(1)}x！`,
+          mutedText: (s) => `消音 +${s}`,
+          shieldBreak: (song) => `耳塞破掉！(${song})`,
+          ancText: (s) => `降噪 +${s}`,
+          shieldPlus: '+1 耳塞護盾',
+          goCause: (song) => `紅鳥被一首超扯的「${song}」直接震破耳膜。`
+        },
+        en: {
+          pageTitle: 'Off-Key Dodge — Red Bird vs Bad Songs',
+          score: 'Score',
+          combo: 'Combo',
+          best: 'Best',
+          shield: 'Shield',
+          diff: 'Mode',
+          speed: 'Speed',
+          langBtn: '🌐 中文',
+          pause: '⏸ Pause',
+          resumeHud: '▶ Resume',
+          sfxOn: '🔊 SFX',
+          sfxOff: '🔇 Muted',
+          dash: 'BOOST',
+          startBadge: '2D High-DPI Arcade',
+          startTitle: 'OFF-KEY DODGE',
+          startSubtitle: 'Save the crying red bird from awful off-key songs! Dodge bad notes, grab ANC headphones for combos, and dash through chaos.',
+          diffLabel: 'Select Difficulty',
+          diffEasyName: 'Mildly Flat', diffEasySub: 'Easy • 3 Shields',
+          diffNormalName: 'Karaoke Doom', diffNormalSub: 'Normal • 2 Shields',
+          diffHardName: 'Eardrum Rip', diffHardSub: 'Hell • 1 Shield',
+          diffShort: { easy: 'Easy', normal: 'Normal', hard: 'Hell' },
+          hintMove: 'Move',
+          hintDash: '3s Speed Boost (+500 pts recharge)',
+          hintTouch: 'Use bottom-center joystick',
+          btnStart: 'Start Game',
+          pauseBadge: 'Paused',
+          pauseTitle: 'Take a Breather',
+          pauseSubtitle: 'The red bird is covering its ears until you get back.',
+          btnResume: 'Resume',
+          btnMenu: 'Main Menu / Difficulty',
+          goBadge: 'Eardrums Lost',
+          goTitle: 'KO by Bad Songs',
+          goLblScore: 'Score',
+          goLblBest: 'Best',
+          goLblCombo: 'Max Combo',
+          btnRestart: 'Play Again',
+          startToast: (d) => `Mode: ${d}! 3s Boost recharges every 500 pts!`,
+          boostReadyToast: 'Boost ready! Tap to speed up!',
+          boostActiveToast: 'Speed Boost active for 3 seconds!',
+          speedUpToast: (mult) => `1,000 pts milestone! Note speed is now ${mult.toFixed(1)}x!`,
+          mutedText: (s) => `Muted +${s}`,
+          shieldBreak: (song) => `Shield Broken! (${song})`,
+          ancText: (s) => `ANC +${s}`,
+          shieldPlus: '+1 Shield',
+          goCause: (song) => `The red bird could not survive "${song}".`
+        }
+      };
+
+      const DIFFS = {
+        easy: {
+          label: '簡單',
+          startShield: 3,
+          spawnBase: 1.25,
+          spawnMin: 0.52,
+          speedMult: 0.78,
+          doubleChance: 0.12,
+          chaserStart: 16,
+          scoreMult: 0.9,
+          dashCooldown: 1.05
+        },
+        normal: {
+          label: '普通',
+          startShield: 2,
+          spawnBase: 0.92,
+          spawnMin: 0.3,
+          speedMult: 1.06,
+          doubleChance: 0.32,
+          chaserStart: 7,
+          scoreMult: 1.15,
+          dashCooldown: 1.25
+        },
+        hard: {
+          label: '煉獄',
+          startShield: 1,
+          spawnBase: 0.68,
+          spawnMin: 0.2,
+          speedMult: 1.38,
+          doubleChance: 0.55,
+          chaserStart: 3,
+          scoreMult: 1.5,
+          dashCooldown: 1.45
+        }
+      };
+
+      const BAD_SONGS = [
+        { symbol: '♪', label: '大走音', en: 'Way Flat', color: '#ff4da6', type: 'drifter' },
+        { symbol: '♫', label: 'KTV咆哮', en: 'Karaoke Yell', color: '#ff5e6c', type: 'chaser' },
+        { symbol: '♬', label: '高音劈叉', en: 'Voice Crack', color: '#ffcf4a', type: 'spinner' },
+        { symbol: '♭', label: '五音不全', en: 'Tone Deaf', color: '#b97aff', type: 'drifter' },
+        { symbol: '♯', label: '破音爆耳', en: 'Clipped Audio', color: '#ff7847', type: 'spinner' },
+        { symbol: '💿', label: '刮傷CD', en: 'Scratched CD', color: '#ff3e7f', type: 'spinner' },
+        { symbol: '📢', label: '魔音穿腦', en: 'Brain Rot Beat', color: '#ff4558', type: 'chaser' }
+      ];
+
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const birdSprite = document.getElementById('birdSprite');
+      const heroPreview = document.getElementById('heroPreview');
+      const goPreview = document.getElementById('goPreview');
+
+      heroPreview.src = birdSprite.src;
+      goPreview.src = birdSprite.src;
+
+      const hudScore = document.getElementById('hudScore');
+      const hudCombo = document.getElementById('hudCombo');
+      const hudBest = document.getElementById('hudBest');
+      const hudShield = document.getElementById('hudShield');
+      const hudDiff = document.getElementById('hudDiff');
+      const hudSpeed = document.getElementById('hudSpeed');
+      const comboBarWrap = document.getElementById('comboBarWrap');
+      const comboBarFill = document.getElementById('comboBarFill');
+      const btnLang = document.getElementById('btnLang');
+      const startLangZh = document.getElementById('startLangZh');
+      const startLangEn = document.getElementById('startLangEn');
+      const joystickZone = document.getElementById('joystickZone');
+      const joystickKnob = document.getElementById('joystickKnob');
+      const btnPause = document.getElementById('btnPause');
+      const btnMute = document.getElementById('btnMute');
+      const btnDash = document.getElementById('btnDash');
+      const toastEl = document.getElementById('toast');
+
+      const startOverlay = document.getElementById('startOverlay');
+      const pauseOverlay = document.getElementById('pauseOverlay');
+      const gameOverOverlay = document.getElementById('gameOverOverlay');
+      const btnStart = document.getElementById('btnStart');
+      const btnResume = document.getElementById('btnResume');
+      const btnRestart = document.getElementById('btnRestart');
+      const btnMenuFromPause = document.getElementById('btnMenuFromPause');
+      const btnMenuFromOver = document.getElementById('btnMenuFromOver');
+      const diffBtns = Array.from(document.querySelectorAll('.diff-btn'));
+
+      const goScore = document.getElementById('goScore');
+      const goBest = document.getElementById('goBest');
+      const goCombo = document.getElementById('goCombo');
+      const goCause = document.getElementById('goCause');
+
+      let currentDiffKey = 'normal';
+      let currentDiff = DIFFS.normal;
+      let lang = 'zh';
+      try {
+        const savedLang = localStorage.getItem(LANG_KEY);
+        if (savedLang === 'en' || savedLang === 'zh') lang = savedLang;
+      } catch {}
+
+      function t() { return I18N[lang]; }
+      function getSongLabel(song) { return lang === 'en' ? song.en : song.label; }
+
+      function getScoreSpeedMultiplier() {
+        return 1 + Math.floor(score / 1000) * 0.1;
+      }
+
+      function applyLanguage() {
+        const d = t();
+        document.title = d.pageTitle;
+        document.getElementById('lblScore').textContent = d.score;
+        document.getElementById('lblCombo').textContent = d.combo;
+        document.getElementById('lblBest').textContent = d.best;
+        document.getElementById('lblShield').textContent = d.shield;
+        document.getElementById('lblDiff').textContent = d.diff;
+        document.getElementById('lblSpeed').textContent = d.speed;
+        btnLang.textContent = d.langBtn;
+        startLangZh.classList.toggle('active', lang === 'zh');
+        startLangEn.classList.toggle('active', lang === 'en');
+        btnPause.textContent = state === 'paused' ? d.resumeHud : d.pause;
+        btnMute.textContent = muted ? d.sfxOff : d.sfxOn;
+        document.getElementById('startBadge').textContent = d.startBadge;
+        document.getElementById('startTitle').textContent = d.startTitle;
+        document.getElementById('startSubtitle').textContent = d.startSubtitle;
+        document.getElementById('diffLabel').textContent = d.diffLabel;
+        document.getElementById('diffEasyName').textContent = d.diffEasyName;
+        document.getElementById('diffEasySub').textContent = d.diffEasySub;
+        document.getElementById('diffNormalName').textContent = d.diffNormalName;
+        document.getElementById('diffNormalSub').textContent = d.diffNormalSub;
+        document.getElementById('diffHardName').textContent = d.diffHardName;
+        document.getElementById('diffHardSub').textContent = d.diffHardSub;
+        document.getElementById('hintMove').textContent = d.hintMove;
+        document.getElementById('hintDash').textContent = d.hintDash;
+        document.getElementById('hintTouch').textContent = d.hintTouch;
+        btnStart.textContent = d.btnStart;
+        document.getElementById('pauseBadge').textContent = d.pauseBadge;
+        document.getElementById('pauseTitle').textContent = d.pauseTitle;
+        document.getElementById('pauseSubtitle').textContent = d.pauseSubtitle;
+        btnResume.textContent = d.btnResume;
+        btnMenuFromPause.textContent = d.btnMenu;
+        btnMenuFromOver.textContent = d.btnMenu;
+        document.getElementById('goBadge').textContent = d.goBadge;
+        document.getElementById('goTitle').textContent = d.goTitle;
+        document.getElementById('goLblScore').textContent = d.goLblScore;
+        document.getElementById('goLblBest').textContent = d.goLblBest;
+        document.getElementById('goLblCombo').textContent = d.goLblCombo;
+        btnRestart.textContent = d.btnRestart;
+        hudDiff.textContent = d.diffShort[currentDiffKey];
+        if (state === 'gameover') {
+          goCause.textContent = d.goCause(getSongLabel(lastHitSongObj));
+        }
+        updateHUD();
+      }
+
+      // Audio synthesizer (includes funny off-key squawks!)
+      let audioCtx = null;
+      let muted = false;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playTone(freq, endFreq, duration, type = 'sine', volume = 0.08, delay = 0) {
+        if (muted || !audioCtx) return;
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      function sfxCore(combo) {
+        const base = 440 + Math.min(combo, 12) * 38;
+        playTone(base, base * 1.25, 0.12, 'triangle', 0.085);
+      }
+
+      function sfxDash() {
+        playTone(280, 760, 0.16, 'sine', 0.07);
+      }
+
+      function sfxShieldBreak() {
+        // Discordant off-key honk!
+        playTone(311, 240, 0.22, 'sawtooth', 0.08, 0);
+        playTone(293, 185, 0.26, 'square', 0.06, 0.03);
+      }
+
+      function sfxShieldPickup() {
+        playTone(523, 784, 0.14, 'sine', 0.08, 0);
+        playTone(784, 1046, 0.18, 'triangle', 0.07, 0.08);
+      }
+
+      function sfxGameOver() {
+        // Sad off-key descending notes
+        playTone(392, 349, 0.18, 'sawtooth', 0.08, 0);
+        playTone(349, 277, 0.2, 'sawtooth', 0.08, 0.16);
+        playTone(261, 120, 0.45, 'sawtooth', 0.1, 0.34);
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+      }
+
+      function loadBest() {
+        try {
+          const v = Number(localStorage.getItem(STORAGE_KEY) || 0);
+          return Number.isFinite(v) && v >= 0 ? v : 0;
+        } catch {
+          return 0;
+        }
+      }
+
+      function saveBest(val) {
+        try {
+          localStorage.setItem(STORAGE_KEY, String(Math.floor(val)));
+        } catch {
+          // ignore
+        }
+      }
+
+      // High-DPI resolution sizing (supports crisp Retina / 4K up to DPR 3)
+      let width = 800;
+      let height = 600;
+      let dpr = 1;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 3);
+        const vv = window.visualViewport;
+        width = Math.max(300, Math.round(vv ? vv.width : window.innerWidth));
+        height = Math.max(300, Math.round(vv ? vv.height : window.innerHeight));
+        const isMobile = width <= 640;
+        if (player) player.r = isMobile ? 21 : 24;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        if (player) {
+          player.x = Math.min(Math.max(player.x, player.r + 6), width - player.r - 6);
+          player.y = Math.min(Math.max(player.y, player.r + 6), height - player.r - 6);
+        }
+        initBgNotes();
+      }
+
+      // Game state
+      let state = 'start';
+      let rafId = null;
+      let lastTime = 0;
+      let elapsed = 0;
+      let score = 0;
+      let bestScore = loadBest();
+      let combo = 1;
+      let maxCombo = 1;
+      let comboTimer = 0;
+      const COMBO_DURATION = 4.6;
+      let shakeTime = 0;
+      let shakeIntensity = 0;
+      let spawnTimer = 0;
+      let coreTimer = 0;
+      let shieldTimer = 0;
+      let lastHitSongObj = BAD_SONGS[0];
+      let lastSpeedTier = 0;
+
+      const keys = new Set();
+      let joyActive = false;
+      let joyPointerId = null;
+      let joyVec = { x: 0, y: 0 };
+      const JOY_MAX_RADIUS = 38;
+
+      function resetJoystick() {
+        joyActive = false;
+        joyPointerId = null;
+        joyVec.x = 0;
+        joyVec.y = 0;
+        joystickKnob.style.transform = 'translate(0px, 0px)';
+      }
+
+      function updateJoystickFromClient(clientX, clientY) {
+        const rect = joystickZone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > JOY_MAX_RADIUS) {
+          dx = (dx / dist) * JOY_MAX_RADIUS;
+          dy = (dy / dist) * JOY_MAX_RADIUS;
+        }
+        joyVec.x = dx / JOY_MAX_RADIUS;
+        joyVec.y = dy / JOY_MAX_RADIUS;
+        joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      }
+
+      let boostReady = true;
+      let boostChargeTarget = 0;
+
+      let player = {
+        x: 400,
+        y: 300,
+        vx: 0,
+        vy: 0,
+        r: 24,
+        tilt: 0,
+        shield: 2,
+        invuln: 0,
+        dashTime: 0,
+        trail: []
+      };
+
+      let bgNotes = [];
+      let enemies = [];
+      let cores = [];
+      let pickups = [];
+      let particles = [];
+      let floatingTexts = [];
+
+      function initBgNotes() {
+        bgNotes = [];
+        const glyphs = ['♪', '♫', '♬', '♩', '♭', '♯'];
+        const count = Math.min(34, Math.max(16, Math.floor((width * height) / 28000)));
+        for (let i = 0; i < count; i++) {
+          bgNotes.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            size: 14 + Math.random() * 18,
+            speed: 14 + Math.random() * 22,
+            alpha: 0.06 + Math.random() * 0.09,
+            glyph: glyphs[Math.floor(Math.random() * glyphs.length)],
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function selectDiff(key) {
+        if (!DIFFS[key]) return;
+        currentDiffKey = key;
+        currentDiff = DIFFS[key];
+        diffBtns.forEach(b => b.classList.toggle('active', b.dataset.diff === key));
+        hudDiff.textContent = t().diffShort[currentDiffKey];
+      }
+
+      function resetGame() {
+        elapsed = 0;
+        score = 0;
+        combo = 1;
+        maxCombo = 1;
+        comboTimer = 0;
+        shakeTime = 0;
+        shakeIntensity = 0;
+        spawnTimer = 0.55;
+        coreTimer = 0.9;
+        shieldTimer = 14;
+        lastHitSongObj = BAD_SONGS[0];
+        lastSpeedTier = 0;
+        enemies = [];
+        cores = [];
+        pickups = [];
+        particles = [];
+        floatingTexts = [];
+        boostReady = true;
+        boostChargeTarget = 0;
+        player = {
+          x: width / 2,
+          y: height / 2,
+          vx: 0,
+          vy: 0,
+          r: 24,
+          tilt: 0,
+          shield: currentDiff.startShield,
+          invuln: 1.0,
+          dashTime: 0,
+          trail: []
+        };
+        updateHUD();
+      }
+
+      function updateHUD() {
+        hudScore.textContent = Math.floor(score).toLocaleString();
+        hudCombo.textContent = `x${combo}`;
+        hudBest.textContent = Math.floor(bestScore).toLocaleString();
+        hudShield.textContent = String(player.shield);
+        hudDiff.textContent = t().diffShort[currentDiffKey];
+        hudSpeed.textContent = `${getScoreSpeedMultiplier().toFixed(1)}x`;
+
+        const showCombo = state === 'playing' && combo > 1;
+        comboBarWrap.classList.toggle('active', showCombo);
+        if (showCombo) {
+          comboBarFill.style.width = `${Math.max(0, Math.min(100, (comboTimer / COMBO_DURATION) * 100))}%`;
+        }
+
+        if (player.dashTime > 0) {
+          btnDash.classList.remove('cooling');
+          btnDash.classList.add('active');
+          btnDash.textContent = `${player.dashTime.toFixed(1)}s`;
+        } else if (!boostReady) {
+          const remain = Math.max(0, Math.ceil(boostChargeTarget - score));
+          btnDash.classList.remove('active');
+          btnDash.classList.add('cooling');
+          btnDash.textContent = lang === 'en' ? `${remain}\npts` : `還差\n${remain}分`;
+        } else {
+          btnDash.classList.remove('active', 'cooling');
+          btnDash.textContent = t().dash;
+        }
+      }
+
+      function spawnParticles(x, y, color, count = 14, speed = 180) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const s = (0.35 + Math.random() * 0.75) * speed;
+          particles.push({
+            x, y,
+            vx: Math.cos(a) * s,
+            vy: Math.sin(a) * s,
+            life: 0.35 + Math.random() * 0.38,
+            maxLife: 0.73,
+            size: Math.random() * 4 + 1.5,
+            color
+          });
+        }
+      }
+
+      function addFloatingText(x, y, text, color, size = 14) {
+        floatingTexts.push({ x, y, text, color, size, life: 0.9, maxLife: 0.9 });
+      }
+
+      function vibrate(pattern) {
+        try {
+          if (navigator.vibrate) navigator.vibrate(pattern);
+        } catch {}
+      }
+
+      function triggerShake(intensity = 7, duration = 0.24) {
+        shakeIntensity = Math.max(shakeIntensity, intensity);
+        shakeTime = Math.max(shakeTime, duration);
+      }
+
+      function triggerDash() {
+        if (state !== 'playing') return;
+        if (!boostReady || player.dashTime > 0) return;
+        boostReady = false;
+        player.dashTime = 3.0;
+        boostChargeTarget = score + 500;
+        sfxDash();
+        vibrate(32);
+        showToast(t().boostActiveToast);
+        spawnParticles(player.x, player.y, '#ffcf4a', 18, 170);
+      }
+
+      function spawnEnemy() {
+        const ramp = Math.min(1 + elapsed / 40, 2.5);
+        const side = Math.floor(Math.random() * 4);
+        const margin = 44;
+        let x = 0, y = 0;
+        if (side === 0) { x = Math.random() * width; y = -margin; }
+        else if (side === 1) { x = width + margin; y = Math.random() * height; }
+        else if (side === 2) { x = Math.random() * width; y = height + margin; }
+        else { x = -margin; y = Math.random() * height; }
+
+        const pool = BAD_SONGS.filter(s => s.type !== 'chaser' || elapsed >= currentDiff.chaserStart);
+        const song = pool[Math.floor(Math.random() * pool.length)];
+
+        const angleToPlayer = Math.atan2(player.y - y, player.x - x);
+        const scoreSpeedMult = getScoreSpeedMultiplier();
+        const baseSpeed = (song.type === 'chaser' ? 128 : song.type === 'spinner' ? 168 : 142) * currentDiff.speedMult * (0.88 + Math.random() * 0.28) * Math.min(ramp, 1.85) * scoreSpeedMult;
+
+        enemies.push({
+          type: song.type,
+          symbol: song.symbol,
+          label: song.label,
+          en: song.en,
+          color: song.color,
+          x, y,
+          vx: Math.cos(angleToPlayer + (Math.random() - 0.5) * 0.24) * baseSpeed,
+          vy: Math.sin(angleToPlayer + (Math.random() - 0.5) * 0.24) * baseSpeed,
+          r: 22,
+          rot: (Math.random() - 0.5) * 0.3,
+          wobble: Math.random() * Math.PI * 2,
+          life: 16
+        });
+      }
+
+      function spawnCore() {
+        const pad = width <= 640 ? 44 : 64;
+        cores.push({
+          x: pad + Math.random() * Math.max(40, width - pad * 2),
+          y: pad + Math.random() * Math.max(40, height - pad * 2),
+          r: 15,
+          pulse: Math.random() * Math.PI * 2,
+          life: 9.5
+        });
+      }
+
+      function spawnShieldPickup() {
+        const pad = 64;
+        pickups.push({
+          x: pad + Math.random() * Math.max(40, width - pad * 2),
+          y: pad + Math.random() * Math.max(40, height - pad * 2),
+          r: 17,
+          pulse: 0,
+          life: 10.5
+        });
+      }
+
+      function setState(next) {
+        state = next;
+        startOverlay.classList.toggle('hidden', next !== 'start');
+        pauseOverlay.classList.toggle('hidden', next !== 'paused');
+        gameOverOverlay.classList.toggle('hidden', next !== 'gameover');
+        btnDash.classList.toggle('hidden', next !== 'playing');
+        joystickZone.classList.toggle('hidden', next !== 'playing');
+        if (next !== 'playing') resetJoystick();
+        btnPause.textContent = next === 'paused' ? t().resumeHud : t().pause;
+        updateHUD();
+      }
+
+      function startGame() {
+        ensureAudio();
+        resetGame();
+        setState('playing');
+        showToast(t().startToast(t().diffShort[currentDiffKey]));
+        lastTime = performance.now();
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function togglePause() {
+        if (state === 'playing') {
+          setState('paused');
+        } else if (state === 'paused') {
+          setState('playing');
+          lastTime = performance.now();
+        }
+      }
+
+      function endGame() {
+        sfxGameOver();
+        triggerShake(14, 0.45);
+        spawnParticles(player.x, player.y, '#ff4558', 38, 280);
+        if (score > bestScore) {
+          bestScore = score;
+          saveBest(bestScore);
+        }
+        goScore.textContent = Math.floor(score).toLocaleString();
+        goBest.textContent = Math.floor(bestScore).toLocaleString();
+        goCombo.textContent = `x${maxCombo}`;
+        goCause.textContent = t().goCause(getSongLabel(lastHitSongObj));
+        setState('gameover');
+      }
+
+      function update(dt) {
+        for (const n of bgNotes) {
+          n.y -= n.speed * dt;
+          n.phase += dt * 1.4;
+          if (n.y < -30) {
+            n.y = height + 30;
+            n.x = Math.random() * width;
+          }
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= 0.93;
+          p.vy *= 0.93;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const t = floatingTexts[i];
+          t.y -= 40 * dt;
+          t.life -= dt;
+          if (t.life <= 0) floatingTexts.splice(i, 1);
+        }
+
+        if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+        if (state !== 'playing') return;
+
+        elapsed += dt;
+        score += dt * (4 + combo * 1) * currentDiff.scoreMult;
+
+        const newTier = Math.floor(score / 1000);
+        if (newTier > lastSpeedTier) {
+          const prevMult = 1 + lastSpeedTier * 0.1;
+          const nextMult = 1 + newTier * 0.1;
+          const ratio = nextMult / prevMult;
+          for (const e of enemies) {
+            e.vx *= ratio;
+            e.vy *= ratio;
+          }
+          lastSpeedTier = newTier;
+          showToast(t().speedUpToast(nextMult));
+        }
+
+        if (combo > 1) {
+          comboTimer -= dt;
+          if (comboTimer <= 0) combo = 1;
+        }
+
+        // Player movement
+        let dx = 0, dy = 0;
+        if (keys.has('ArrowLeft') || keys.has('KeyA')) dx -= 1;
+        if (keys.has('ArrowRight') || keys.has('KeyD')) dx += 1;
+        if (keys.has('ArrowUp') || keys.has('KeyW')) dy -= 1;
+        if (keys.has('ArrowDown') || keys.has('KeyS')) dy += 1;
+
+        const baseMoveSpeed = 340;
+        const speedMult = player.dashTime > 0 ? 1.85 : 1;
+
+        if (dx !== 0 || dy !== 0) {
+          const len = Math.hypot(dx, dy);
+          dx /= len;
+          dy /= len;
+          player.vx = dx * baseMoveSpeed * speedMult;
+          player.vy = dy * baseMoveSpeed * speedMult;
+        } else if (joyActive && (Math.abs(joyVec.x) > 0.04 || Math.abs(joyVec.y) > 0.04)) {
+          player.vx = joyVec.x * baseMoveSpeed * speedMult;
+          player.vy = joyVec.y * baseMoveSpeed * speedMult;
+        } else {
+          player.vx *= Math.pow(0.001, dt);
+          player.vy *= Math.pow(0.001, dt);
+        }
+
+        player.x += player.vx * dt;
+        player.y += player.vy * dt;
+        player.x = Math.min(Math.max(player.x, player.r + 6), width - player.r - 6);
+        player.y = Math.min(Math.max(player.y, player.r + 6), height - player.r - 6);
+
+        const targetTilt = Math.max(-0.22, Math.min(0.22, player.vx / 1500));
+        player.tilt += (targetTilt - player.tilt) * Math.min(1, dt * 10);
+
+        if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
+        if (player.dashTime > 0) {
+          player.dashTime = Math.max(0, player.dashTime - dt);
+          if (player.dashTime === 0) {
+            boostChargeTarget = score + 500;
+          }
+        } else if (!boostReady && score >= boostChargeTarget) {
+          boostReady = true;
+          showToast(t().boostReadyToast);
+          spawnParticles(player.x, player.y, '#38b6ff', 14, 140);
+        }
+
+        player.trail.push({ x: player.x, y: player.y, r: player.r * (player.dashTime > 0 ? 0.95 : 0.65) });
+        if (player.trail.length > (player.dashTime > 0 ? 16 : 9)) player.trail.shift();
+
+        // Spawning
+        spawnTimer -= dt;
+        const interval = Math.max(currentDiff.spawnMin, currentDiff.spawnBase - elapsed * 0.012);
+        if (spawnTimer <= 0) {
+          spawnEnemy();
+          if (elapsed > 14 && Math.random() < currentDiff.doubleChance) spawnEnemy();
+          spawnTimer = interval;
+        }
+
+        coreTimer -= dt;
+        if (coreTimer <= 0 && cores.length < 4) {
+          spawnCore();
+          coreTimer = 2.0;
+        }
+
+        shieldTimer -= dt;
+        if (shieldTimer <= 0 && pickups.length === 0 && player.shield < 4) {
+          spawnShieldPickup();
+          shieldTimer = 17;
+        }
+
+        // Enemies
+        for (let i = enemies.length - 1; i >= 0; i--) {
+          const e = enemies[i];
+          if (e.type === 'chaser') {
+            const a = Math.atan2(player.y - e.y, player.x - e.x);
+            const chaserSpeed = 145 * currentDiff.speedMult * getScoreSpeedMultiplier();
+            const targetVx = Math.cos(a) * chaserSpeed;
+            const targetVy = Math.sin(a) * chaserSpeed;
+            e.vx += (targetVx - e.vx) * Math.min(1, dt * 2.1);
+            e.vy += (targetVy - e.vy) * Math.min(1, dt * 2.1);
+          }
+          e.x += e.vx * dt;
+          e.y += e.vy * dt;
+          e.wobble += dt * 7;
+          e.life -= dt;
+
+          const off = e.x < -100 || e.x > width + 100 || e.y < -100 || e.y > height + 100;
+          if (e.life <= 0 || off) {
+            enemies.splice(i, 1);
+            continue;
+          }
+
+          if (Math.hypot(player.x - e.x, player.y - e.y) < player.r + e.r - 6) {
+            if (player.dashTime > 0) {
+              combo = Math.min(combo + 1, 20);
+              maxCombo = Math.max(maxCombo, combo);
+              comboTimer = COMBO_DURATION;
+              const pts = Math.round(25 * combo * currentDiff.scoreMult);
+              score += pts;
+              sfxCore(combo);
+              spawnParticles(e.x, e.y, '#ffcf4a', 18, 230);
+              addFloatingText(e.x, e.y, t().mutedText(pts), '#ffcf4a', 15);
+              enemies.splice(i, 1);
+              continue;
+            }
+            if (player.invuln <= 0) {
+              lastHitSongObj = e;
+              if (player.shield > 0) {
+                player.shield -= 1;
+                player.invuln = 1.45;
+                combo = Math.max(1, Math.floor(combo / 2));
+                sfxShieldBreak();
+                vibrate([45, 35, 65]);
+                triggerShake(10, 0.32);
+                spawnParticles(player.x, player.y, '#ff4da6', 24, 210);
+                addFloatingText(player.x, player.y - 10, t().shieldBreak(getSongLabel(e)), '#ff7597', 15);
+                enemies.splice(i, 1);
+              } else {
+                endGame();
+                return;
+              }
+            }
+          }
+        }
+
+        // Collectibles (ANC Headphones = combo boost)
+        for (let i = cores.length - 1; i >= 0; i--) {
+          const c = cores[i];
+          c.pulse += dt * 4.6;
+          c.life -= dt;
+          if (c.life <= 0) {
+            cores.splice(i, 1);
+            continue;
+          }
+          if (Math.hypot(player.x - c.x, player.y - c.y) < player.r + c.r + 6) {
+            combo = Math.min(combo + 1, 20);
+            maxCombo = Math.max(maxCombo, combo);
+            comboTimer = COMBO_DURATION;
+            const pts = Math.round(15 * combo * currentDiff.scoreMult);
+            score += pts;
+            sfxCore(combo);
+            spawnParticles(c.x, c.y, '#4dff9e', 16, 170);
+            addFloatingText(c.x, c.y, t().ancText(pts), '#4dff9e', 14);
+            cores.splice(i, 1);
+          }
+        }
+
+        // Shield pickup (Earplugs)
+        for (let i = pickups.length - 1; i >= 0; i--) {
+          const p = pickups[i];
+          p.pulse += dt * 4;
+          p.life -= dt;
+          if (p.life <= 0) {
+            pickups.splice(i, 1);
+            continue;
+          }
+          if (Math.hypot(player.x - p.x, player.y - p.y) < player.r + p.r + 6) {
+            player.shield = Math.min(4, player.shield + 1);
+            sfxShieldPickup();
+            spawnParticles(p.x, p.y, '#44e8ff', 20, 180);
+            addFloatingText(p.x, p.y, t().shieldPlus, '#44e8ff', 15);
+            pickups.splice(i, 1);
+          }
+        }
+
+        if (score > bestScore) bestScore = score;
+        updateHUD();
+      }
+
+      function drawBackground() {
+        // Subtle equalizer floor bars
+        const barCount = Math.min(36, Math.max(16, Math.floor(width / 36)));
+        const barW = width / barCount;
+        ctx.save();
+        for (let i = 0; i < barCount; i++) {
+          const h = 18 + Math.abs(Math.sin(elapsed * 3.2 + i * 0.48)) * 46;
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 69, 88, 0.08)' : 'rgba(255, 207, 74, 0.06)';
+          ctx.fillRect(i * barW + 3, height - h, barW - 6, h);
+        }
+
+        // Floating ambient musical notes
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (const n of bgNotes) {
+          ctx.save();
+          ctx.translate(n.x + Math.sin(n.phase) * 14, n.y);
+          ctx.font = `700 ${n.size}px Inter, system-ui, sans-serif`;
+          ctx.fillStyle = `rgba(255, 196, 224, ${n.alpha})`;
+          ctx.fillText(n.glyph, 0, 0);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      function render() {
+        ctx.save();
+        if (shakeTime > 0) {
+          const mag = shakeIntensity * (shakeTime / 0.35);
+          ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
+        }
+
+        ctx.clearRect(-24, -24, width + 48, height + 48);
+        drawBackground();
+
+        // Collectibles (ANC headphone orbs)
+        for (const c of cores) {
+          const s = 1 + Math.sin(c.pulse) * 0.14;
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.scale(s, s);
+          ctx.shadowBlur = 18;
+          ctx.shadowColor = '#4dff9e';
+          ctx.fillStyle = 'rgba(77, 255, 158, 0.22)';
+          ctx.strokeStyle = '#4dff9e';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, c.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.font = '16px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🎧', 0, 1);
+          ctx.restore();
+        }
+
+        // Shield pickups
+        for (const p of pickups) {
+          const s = 1 + Math.sin(p.pulse) * 0.12;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.scale(s, s);
+          ctx.shadowBlur = 20;
+          ctx.shadowColor = '#44e8ff';
+          ctx.fillStyle = 'rgba(68, 232, 255, 0.24)';
+          ctx.strokeStyle = '#44e8ff';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.font = '17px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🛡️', 0, 1);
+          ctx.restore();
+        }
+
+        // Bad Song Enemies
+        for (const e of enemies) {
+          ctx.save();
+          ctx.translate(e.x, e.y);
+
+          // Soundwave ring pulsing around each bad song
+          const ringR = e.r + 5 + Math.sin(e.wobble) * 4;
+          ctx.strokeStyle = e.color;
+          ctx.globalAlpha = 0.35;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+
+          // Disc badge
+          ctx.save();
+          ctx.rotate(Math.sin(e.wobble * 0.6) * 0.16);
+          ctx.shadowBlur = 16;
+          ctx.shadowColor = e.color;
+          ctx.fillStyle = 'rgba(20, 12, 30, 0.92)';
+          ctx.strokeStyle = e.color;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, e.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = e.color;
+          ctx.font = '900 22px Inter, system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(e.symbol, 0, 1);
+          ctx.restore();
+
+          // Label tag
+          const songText = getSongLabel(e);
+          ctx.font = '700 11px "Noto Sans TC", Inter, system-ui, sans-serif';
+          const textW = ctx.measureText(songText).width + 10;
+          ctx.fillStyle = 'rgba(12, 8, 22, 0.85)';
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(-textW / 2, e.r + 4, textW, 17, 6);
+          } else {
+            ctx.rect(-textW / 2, e.r + 4, textW, 17);
+          }
+          ctx.fill();
+          ctx.fillStyle = '#fff5f7';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(songText, 0, e.r + 12.5);
+
+          ctx.restore();
+        }
+
+        // Player trail
+        for (let i = 0; i < player.trail.length; i++) {
+          const t = player.trail[i];
+          const frac = i / player.trail.length;
+          ctx.fillStyle = player.dashTime > 0
+            ? `rgba(255, 207, 74, ${frac * 0.45})`
+            : `rgba(255, 69, 88, ${frac * 0.28})`;
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, t.r * frac, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Player: Crying Red Bird!
+        if (state !== 'gameover') {
+          ctx.save();
+          ctx.translate(player.x, player.y);
+          ctx.rotate(player.tilt);
+
+          // Noise-canceling shield ring
+          if (player.shield > 0) {
+            ctx.strokeStyle = `rgba(68, 232, 255, ${0.32 + Math.min(player.shield, 4) * 0.14})`;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, player.r + 7, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          const blink = player.invuln > 0 && Math.floor(elapsed * 16) % 2 === 0;
+          ctx.globalAlpha = blink ? 0.55 : 1;
+
+          // Glow ring
+          ctx.shadowBlur = player.dashTime > 0 ? 28 : 18;
+          ctx.shadowColor = player.dashTime > 0 ? '#ffcf4a' : '#ff4558';
+          ctx.fillStyle = player.dashTime > 0 ? '#ffcf4a' : '#ff4558';
+          ctx.beginPath();
+          ctx.arc(0, 0, player.r + 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          // Clip and draw uploaded red bird image cleanly
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(0, 0, player.r, 0, Math.PI * 2);
+          ctx.clip();
+          if (birdSprite.complete && birdSprite.naturalWidth > 0) {
+            const iw = birdSprite.naturalWidth;
+            const ih = birdSprite.naturalHeight;
+            const side = Math.min(iw, ih);
+            const sx = (iw - side) / 2 + side * 0.08; // slightly center on bird face
+            const sy = (ih - side) / 2;
+            const sSize = Math.min(side * 0.88, iw - sx, ih - sy);
+            ctx.drawImage(birdSprite, sx, sy, sSize, sSize, -player.r, -player.r, player.r * 2, player.r * 2);
+          } else {
+            ctx.fillStyle = '#e53935';
+            ctx.fillRect(-player.r, -player.r, player.r * 2, player.r * 2);
+          }
+          ctx.restore();
+
+          ctx.restore();
+        }
+
+        // Particles
+        for (const p of particles) {
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 0.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Floating texts
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (const t of floatingTexts) {
+          ctx.globalAlpha = Math.max(0, t.life / t.maxLife);
+          ctx.font = `800 ${t.size}px "Noto Sans TC", Inter, system-ui, sans-serif`;
+          ctx.fillStyle = '#120a1c';
+          ctx.fillText(t.text, t.x + 1, t.y + 1);
+          ctx.fillStyle = t.color;
+          ctx.fillText(t.text, t.x, t.y);
+        }
+        ctx.globalAlpha = 1;
+        ctx.restore();
+      }
+
+      function loop(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+        update(dt);
+        render();
+        rafId = requestAnimationFrame(loop);
+      }
+
+      // Events
+      diffBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          ensureAudio();
+          selectDiff(btn.dataset.diff);
+        });
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+          e.preventDefault();
+        }
+        keys.add(e.code);
+        if (e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+          ensureAudio();
+          triggerDash();
+        } else if (e.code === 'KeyP') {
+          togglePause();
+        } else if (e.code === 'KeyM') {
+          muted = !muted;
+          btnMute.textContent = muted ? t().sfxOff : t().sfxOn;
+        }
+      });
+
+      window.addEventListener('keyup', (e) => keys.delete(e.code));
+
+      joystickZone.addEventListener('pointerdown', (e) => {
+        if (state !== 'playing') return;
+        e.preventDefault();
+        e.stopPropagation();
+        ensureAudio();
+        joyActive = true;
+        joyPointerId = e.pointerId;
+        if (joystickZone.setPointerCapture) {
+          try { joystickZone.setPointerCapture(e.pointerId); } catch {}
+        }
+        updateJoystickFromClient(e.clientX, e.clientY);
+      });
+
+      joystickZone.addEventListener('pointermove', (e) => {
+        if (!joyActive || e.pointerId !== joyPointerId) return;
+        e.preventDefault();
+        updateJoystickFromClient(e.clientX, e.clientY);
+      });
+
+      const endJoy = (e) => {
+        if (!joyActive || (joyPointerId !== null && e.pointerId !== joyPointerId)) return;
+        resetJoystick();
+      };
+      joystickZone.addEventListener('pointerup', endJoy);
+      joystickZone.addEventListener('pointercancel', endJoy);
+      window.addEventListener('pointerup', endJoy);
+
+      btnStart.addEventListener('click', startGame);
+      btnRestart.addEventListener('click', startGame);
+      btnResume.addEventListener('click', togglePause);
+      btnMenuFromPause.addEventListener('click', () => setState('start'));
+      btnMenuFromOver.addEventListener('click', () => setState('start'));
+
+      btnPause.addEventListener('click', () => {
+        ensureAudio();
+        togglePause();
+      });
+
+      function setLang(next) {
+        lang = next === 'en' ? 'en' : 'zh';
+        try { localStorage.setItem(LANG_KEY, lang); } catch {}
+        applyLanguage();
+      }
+
+      btnLang.addEventListener('click', () => setLang(lang === 'zh' ? 'en' : 'zh'));
+      startLangZh.addEventListener('click', () => setLang('zh'));
+      startLangEn.addEventListener('click', () => setLang('en'));
+
+      btnMute.addEventListener('click', () => {
+        ensureAudio();
+        muted = !muted;
+        btnMute.textContent = muted ? t().sfxOff : t().sfxOn;
+      });
+
+      const onDashTrigger = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        ensureAudio();
+        triggerDash();
+      };
+      btnDash.addEventListener('pointerdown', onDashTrigger);
+      btnDash.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+
+      window.addEventListener('resize', resize);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', resize);
+      }
+      document.addEventListener('touchmove', (e) => {
+        if (state === 'playing' && !e.target.closest('.card')) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      window.onload = () => {
+        selectDiff('normal');
+        applyLanguage();
+        resize();
+        resetGame();
+        setState('start');
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
