@@ -1,0 +1,10 @@
+{
+  "name": "Off-Key Dodge",
+  "short_name": "Off-Key Dodge",
+  "description": "Dodge awful off-key songs as a crying red bird!",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#0a0712",
+  "theme_color": "#0a0712"
+}
