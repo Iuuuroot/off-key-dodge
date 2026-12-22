@@ -923,152 +923,275 @@
     .bgm-preview-btn.playing .icon-play { display: none; }
     .bgm-preview-btn.playing .icon-stop { display: block; }
 
-    /* === Pro Upgrade: Modifiers, Frames, SVG Cooldown Rings, Clean HUD === */
-    .hud-primary {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
+    /* === Luxury Spotify-Inspired Monochrome Black & White UI Theme === */
+    :root {
+      --bg: #0c0c0c;
+      --bg2: #161616;
+      --card: rgba(18, 18, 18, 0.94);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f5f5f5;
+      --muted: #a3a3a3;
+      --red: #ffffff;
+      --pink: #d4d4d4;
+      --cyan: #ffffff;
+      --gold: #f5f5f5;
+      --green: #e5e5e5;
     }
-    .hud-meta-line {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 2px;
-      padding-left: 2px;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: rgba(255, 255, 255, 0.68);
-      letter-spacing: 0.02em;
+    html, body, .game-shell {
+      background: radial-gradient(circle at 50% 0%, #1c1c1c 0%, #0e0e0e 52%, #070707 100%) !important;
+      color: #f5f5f5 !important;
     }
-    .hud-meta-line .meta-dot { opacity: 0.45; }
-    .hud-meta-line b { color: #f5f5f5; font-weight: 800; }
-    .mod-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px;
-      margin: 10px 0 12px;
+    .overlay {
+      background: rgba(0, 0, 0, 0.72) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
     }
-    .mod-chip {
-      cursor: pointer;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 700;
-      touch-action: manipulation;
-      transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    .card {
+      background: linear-gradient(180deg, rgba(28, 28, 28, 0.97) 0%, rgba(16, 16, 16, 0.98) 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78) !important;
     }
-    .mod-chip:active { transform: scale(0.95); }
-    .mod-chip.active {
-      background: rgba(255, 207, 74, 0.18);
-      border-color: var(--gold);
-      color: var(--gold);
+    .card h1 {
+      background: linear-gradient(180deg, #ffffff 0%, #c8c8c8 100%) !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      color: transparent !important;
+      letter-spacing: -0.01em !important;
     }
-    .frame-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
+    .badge {
+      background: rgba(255, 255, 255, 0.08) !important;
+      border: 1px solid rgba(255, 255, 255, 0.2) !important;
+      color: #e5e5e5 !important;
     }
-    .frame-chip {
-      flex: 1;
-      min-width: 92px;
-      cursor: pointer;
-      padding: 6px 8px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text);
-      font-size: 11px;
-      font-weight: 700;
-      text-align: center;
-      touch-action: manipulation;
-      transition: transform 0.08s ease, border-color 0.12s ease, background-color 0.12s ease;
+    .pill {
+      background: rgba(18, 18, 18, 0.88) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      color: #f5f5f5 !important;
     }
-    .frame-chip:active { transform: scale(0.96); }
-    .frame-chip.locked {
-      opacity: 0.48;
-      cursor: not-allowed;
+    .pill .val, .pill .val.gold, .pill .val.pink, .pill .val.cyan, .pill .val.red, .pill .val.violet {
+      color: #ffffff !important;
     }
-    .frame-chip.active {
-      border-color: var(--cyan);
-      background: rgba(68, 232, 255, 0.14);
-      color: #fff;
+    .pill .label { color: #9a9a9a !important; }
+    .btn-primary {
+      background: #ffffff !important;
+      color: #0b0b0b !important;
+      box-shadow: 0 10px 26px rgba(255, 255, 255, 0.14) !important;
+      font-weight: 900 !important;
     }
-    .frame-chip .f-sub {
-      display: block;
-      font-size: 9.5px;
-      color: var(--muted);
-      font-weight: 600;
-      margin-top: 2px;
+    .btn-primary:hover {
+      background: #eaeaea !important;
+      filter: none !important;
     }
-    .ring-wrap {
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06) !important;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      color: #ececec !important;
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12) !important;
+      border-color: rgba(255, 255, 255, 0.34) !important;
+    }
+    .lang-chip.active {
+      background: #ffffff !important;
+      color: #0c0c0c !important;
+      box-shadow: 0 4px 12px rgba(255, 255, 255, 0.18) !important;
+    }
+    .diff-btn {
+      background: rgba(255, 255, 255, 0.05) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      color: #e5e5e5 !important;
+    }
+    .diff-btn.active {
+      background: #ffffff !important;
+      color: #0c0c0c !important;
+      border-color: #ffffff !important;
+      box-shadow: 0 6px 20px rgba(255, 255, 255, 0.16) !important;
+    }
+    .diff-btn.active .sub { color: #404040 !important; }
+    .bgm-item {
+      background: #1a1a1a !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+    .bgm-item:hover {
+      background: #242424 !important;
+      border-color: rgba(255, 255, 255, 0.22) !important;
+    }
+    .bgm-item.active {
+      background: #262626 !important;
+      border-color: rgba(255, 255, 255, 0.72) !important;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.42) !important;
+    }
+    .bgm-item.active .bgm-cover-slot {
+      border-color: rgba(255, 255, 255, 0.7) !important;
+    }
+    .bgm-check {
+      border-color: rgba(255, 255, 255, 0.28) !important;
+    }
+    .bgm-item.active .bgm-check {
+      background: #ffffff !important;
+      border-color: #ffffff !important;
+      color: #0c0c0c !important;
+    }
+    .bgm-preview-btn {
+      background: rgba(255, 255, 255, 0.09) !important;
+      color: #ffffff !important;
+    }
+    .bgm-preview-btn.playing {
+      background: #ffffff !important;
+      color: #0c0c0c !important;
+    }
+    .bgm-vol-row {
+      background: #181818 !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+    .bgm-vol-row input[type="range"] {
+      accent-color: #ffffff !important;
+    }
+    .bgm-vol-val, .lb-title {
+      color: #f5f5f5 !important;
+    }
+    .lb-box {
+      background: #161616 !important;
+      border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    }
+    .lb-rank { color: #d4d4d4 !important; }
+    .combo-bar-fill {
+      background: linear-gradient(90deg, #737373, #ffffff) !important;
+    }
+    .toast {
+      background: rgba(20, 20, 20, 0.95) !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      color: #ffffff !important;
+    }
+    .joystick-zone {
+      background: rgba(20, 20, 20, 0.72) !important;
+      border-color: rgba(255, 255, 255, 0.24) !important;
+    }
+    .joystick-knob {
+      background: radial-gradient(circle at 35% 30%, #ffffff, #bdbdbd) !important;
+      box-shadow: 0 4px 16px rgba(255, 255, 255, 0.28) !important;
+    }
+    /* .dash-btn keeps original blue/gold/gray color and glowing ring */
+    .pulse-btn {
+      background: rgba(34, 34, 34, 0.95) !important;
+      border-color: #ffffff !important;
+      color: #ffffff !important;
+      box-shadow: 0 6px 20px rgba(255, 255, 255, 0.16) !important;
+    }
+    .pulse-btn.cooling {
+      background: rgba(36, 36, 36, 0.84) !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+      color: #8a8a8a !important;
+      box-shadow: none !important;
+    }
+    .status-chip {
+      background: rgba(20, 20, 20, 0.9) !important;
+      border-color: rgba(255, 255, 255, 0.24) !important;
+      color: #f5f5f5 !important;
+    }
+    .status-chip.fever {
+      background: #ffffff !important;
+      border-color: #ffffff !important;
+      color: #0c0c0c !important;
+    }
+
+    /* === Red Game Over Badge + Outer Circular Skill Energy Rings === */
+    #goBadge {
+      background: rgba(255, 69, 88, 0.22) !important;
+      border: 1.5px solid rgba(255, 69, 88, 0.85) !important;
+      color: #ff6b7d !important;
+      box-shadow: 0 0 16px rgba(255, 69, 88, 0.28) !important;
+    }
+    #gameOverOverlay .hero-avatar {
+      border-color: #ff4558 !important;
+      box-shadow: 0 0 24px rgba(255, 69, 88, 0.45) !important;
+    }
+    .skill-wrap {
       position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
     }
-    .ring-svg {
+    .skill-wrap.pulse-wrap {
+      width: 72px;
+      height: 72px;
+    }
+    .skill-wrap.hidden {
+      display: none !important;
+    }
+    .skill-wrap .dash-btn {
+      width: 68px;
+      height: 68px;
+      border-width: 1.5px;
+    }
+    .skill-wrap .pulse-btn {
+      width: 62px;
+      height: 62px;
+      border-width: 1.5px;
+    }
+    .skill-ring {
       position: absolute;
-      inset: -4px;
-      width: calc(100% + 8px);
-      height: calc(100% + 8px);
+      inset: 0;
+      width: 100%;
+      height: 100%;
       transform: rotate(-90deg);
       pointer-events: none;
+      z-index: 2;
+      overflow: visible;
     }
-    .ring-bg {
+    .skill-ring-track {
       fill: none;
-      stroke: rgba(255, 255, 255, 0.12);
-      stroke-width: 3.5;
+      stroke: rgba(255, 255, 255, 0.14);
+      stroke-width: 4.5;
     }
-    .ring-fg {
+    .skill-ring-fill {
       fill: none;
-      stroke: #b97aff;
-      stroke-width: 3.5;
+      stroke-width: 4.8;
       stroke-linecap: round;
-      transition: stroke-dashoffset 0.08s linear;
+      stroke-dasharray: 289.03;
+      stroke-dashoffset: 289.03;
+      transition: stroke-dashoffset 0.08s linear, stroke 0.16s ease, filter 0.16s ease;
     }
-    .ring-fg.dash {
+    .skill-ring-fill.pulse {
+      stroke: #c084fc;
+      filter: drop-shadow(0 0 6px rgba(192, 132, 252, 0.78));
+    }
+    .skill-ring-fill.pulse.ready {
+      stroke: #e9d5ff;
+      filter: drop-shadow(0 0 10px rgba(192, 132, 252, 0.95));
+    }
+    .skill-ring-fill.dash {
+      stroke: #4dd0e1;
+      filter: drop-shadow(0 0 6px rgba(56, 182, 255, 0.75));
+    }
+    .skill-ring-fill.dash.active {
+      stroke: #ffe082;
+      filter: drop-shadow(0 0 10px rgba(255, 207, 74, 0.92));
+    }
+    .skill-ring-fill.dash.ready {
       stroke: #38b6ff;
+      filter: drop-shadow(0 0 9px rgba(56, 182, 255, 0.9));
     }
-    .ring-fg.dash.gold {
-      stroke: #ffcf4a;
-    }
-    .hint-pop {
-      animation: btnPopHint 0.48s cubic-bezier(0.2, 1.3, 0.4, 1);
-    }
-    @keyframes btnPopHint {
-      0% { transform: scale(1); }
-      45% { transform: scale(1.18); }
-      100% { transform: scale(1); }
-    }
-    .go-diff-hint {
-      margin: -4px 0 10px;
-      padding: 6px 10px;
-      border-radius: 10px;
-      background: rgba(255, 207, 74, 0.1);
-      border: 1px solid rgba(255, 207, 74, 0.28);
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--gold);
-    }
-    .meta-title-badge {
-      display: inline-block;
-      margin-bottom: 6px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(185, 122, 255, 0.16);
-      border: 1px solid rgba(185, 122, 255, 0.4);
-      font-size: 10.5px;
-      font-weight: 800;
-      color: #e4d4ff;
+    .dash-btn.cooling {
+      background: rgba(14, 16, 26, 0.92);
+      border-color: rgba(255, 224, 130, 0.65);
+      color: #e5e7eb;
+      box-shadow: 0 0 16px rgba(255, 224, 130, 0.28);
     }
     @media (max-width: 640px) {
-      .hud-meta-line { font-size: 9.8px; gap: 6px; }
+      .skill-wrap { width: 76px; height: 76px; }
+      .skill-wrap.pulse-wrap { width: 66px; height: 66px; }
+      .skill-wrap .dash-btn { width: 66px; height: 66px; }
+      .skill-wrap .pulse-btn { width: 56px; height: 56px; }
+    }
+    @media (max-width: 390px) {
+      .skill-wrap { width: 70px; height: 70px; }
+      .skill-wrap.pulse-wrap { width: 60px; height: 60px; }
+      .skill-wrap .dash-btn { width: 60px; height: 60px; }
+      .skill-wrap .pulse-btn { width: 50px; height: 50px; }
     }
   </style>
 </head>
@@ -1078,20 +1201,14 @@
 
   <div id="app">
     <div class="hud">
-      <div class="hud-group" style="flex-direction:column;align-items:flex-start;gap:2px;">
-        <div class="hud-primary">
-          <div class="pill"><span id="lblScore" class="label">Score</span><span id="hudScore" class="val gold">0</span></div>
-          <div class="pill"><span id="lblCombo" class="label">Combo</span><span id="hudCombo" class="val pink">x1</span></div>
-          <div class="pill"><span id="lblShield" class="label">耳塞護盾</span><span id="hudShield" class="val cyan">2</span></div>
-          <div class="pill"><span id="lblSpeed" class="label">音速</span><span id="hudSpeed" class="val cyan">1.0x</span></div>
-        </div>
-        <div class="hud-meta-line">
-          <span><span id="lblBest">Best</span> <b id="hudBest">0</b></span>
-          <span class="meta-dot">•</span>
-          <span><span id="lblDiff">難度</span> <b id="hudDiff">普通</b></span>
-          <span class="meta-dot">•</span>
-          <span><span id="lblGraze">擦彈</span> <b id="hudGraze">0</b></span>
-        </div>
+      <div class="hud-group">
+        <div class="pill"><span id="lblScore" class="label">Score</span><span id="hudScore" class="val gold">0</span></div>
+        <div class="pill"><span id="lblCombo" class="label">Combo</span><span id="hudCombo" class="val pink">x1</span></div>
+        <div class="pill"><span id="lblBest" class="label">Best</span><span id="hudBest" class="val">0</span></div>
+        <div class="pill"><span id="lblShield" class="label">耳塞護盾</span><span id="hudShield" class="val cyan">2</span></div>
+        <div class="pill"><span id="lblDiff" class="label">難度</span><span id="hudDiff" class="val red">普通</span></div>
+        <div class="pill"><span id="lblSpeed" class="label">音速</span><span id="hudSpeed" class="val cyan">1.0x</span></div>
+        <div class="pill"><span id="lblGraze" class="label">擦彈</span><span id="hudGraze" class="val violet">0</span></div>
       </div>
       <div class="hud-group">
         <button id="btnLang" class="pill btn-icon" type="button" title="Switch Language">🌐 EN</button>
@@ -1119,17 +1236,17 @@
     </div>
 
     <div class="touch-controls">
-      <div id="pulseWrap" class="ring-wrap hidden">
-        <svg class="ring-svg" viewBox="0 0 80 80" aria-hidden="true">
-          <circle class="ring-bg" cx="40" cy="40" r="36"></circle>
-          <circle id="pulseRing" class="ring-fg" cx="40" cy="40" r="36" stroke-dasharray="226.2" stroke-dashoffset="226.2"></circle>
+      <div id="pulseWrap" class="skill-wrap pulse-wrap hidden">
+        <svg class="skill-ring" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="skill-ring-track" cx="50" cy="50" r="46"></circle>
+          <circle id="pulseRingFill" class="skill-ring-fill pulse" cx="50" cy="50" r="46"></circle>
         </svg>
         <button id="btnPulse" class="pulse-btn cooling" type="button">0%</button>
       </div>
-      <div id="dashWrap" class="ring-wrap hidden">
-        <svg class="ring-svg" viewBox="0 0 80 80" aria-hidden="true">
-          <circle class="ring-bg" cx="40" cy="40" r="36"></circle>
-          <circle id="dashRing" class="ring-fg dash" cx="40" cy="40" r="36" stroke-dasharray="226.2" stroke-dashoffset="0"></circle>
+      <div id="dashWrap" class="skill-wrap dash-wrap hidden">
+        <svg class="skill-ring" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="skill-ring-track" cx="50" cy="50" r="46"></circle>
+          <circle id="dashRingFill" class="skill-ring-fill dash" cx="50" cy="50" r="46"></circle>
         </svg>
         <button id="btnDash" class="dash-btn" type="button">衝刺</button>
       </div>
@@ -1166,11 +1283,6 @@
           <span><span class="kbd">Space</span> <span id="hintDash">摀耳衝刺撞爆破音</span></span>
           <span><span class="kbd">E</span> <span id="hintPulse">音爆脈衝清場</span></span>
           <span id="hintTouch">手機可拖曳移動</span>
-        </div>
-        <div id="modRow" class="mod-row" role="group" aria-label="Modifiers">
-          <button class="mod-chip active" data-mod="none" type="button" id="modNoneBtn">標準模式</button>
-          <button class="mod-chip" data-mod="glass" type="button" id="modGlassBtn">⚡ 玻璃大砲 (1盾・2x)</button>
-          <button class="mod-chip" data-mod="graze" type="button" id="modGrazeBtn">🌀 純享擦彈 (密・2x)</button>
         </div>
         <button id="btnStart" class="btn-primary" type="button">開始逃離魔音</button>
         <button id="btnMenuFromStart" class="btn-secondary" type="button">🎵 菜單與背景音樂 (3 首可選)</button>
@@ -1210,7 +1322,6 @@
             <div id="goCombo" class="v" style="color: var(--pink);">x1</div>
           </div>
         </div>
-        <div id="goDiffHint" class="go-diff-hint"></div>
         <div class="lb-box">
           <div id="goLbTitle" class="lb-title">🏆 本地 Top 5 戰績</div>
           <div id="goLbList" class="lb-list"></div>
@@ -1281,22 +1392,6 @@
           <input id="bgmVolSlider" type="range" min="0" max="100" value="42" />
           <span id="bgmVolVal" class="bgm-vol-val">42%</span>
         </div>
-        <div id="metaTitleBadge" class="meta-title-badge">稱號：鐵管學徒</div>
-        <div id="frameSectionLabel" class="bgm-section-label">🎨 紅鳥外框造型（累積解鎖）</div>
-        <div class="frame-row" id="frameRow">
-          <button class="frame-chip active" data-frame="default" type="button">
-            <span id="frameName0">經典紅框</span>
-            <span id="frameSub0" class="f-sub">預設</span>
-          </button>
-          <button class="frame-chip locked" data-frame="gold_anc" type="button">
-            <span id="frameName1">金耳機框</span>
-            <span id="frameSub1" class="f-sub">擦彈 25 次</span>
-          </button>
-          <button class="frame-chip locked" data-frame="cyber_ring" type="button">
-            <span id="frameName2">賽博護盾</span>
-            <span id="frameSub2" class="f-sub">擊倒 Boss 1</span>
-          </button>
-        </div>
         <div class="lb-box">
           <div id="menuLbTitle" class="lb-title">🏆 本地 Top 5 戰績</div>
           <div id="menuLbList" class="lb-list"></div>
@@ -1318,8 +1413,6 @@
       const BGM_KEY = 'offkey_dodge_bgm_v1';
       const BGM_VOL_KEY = 'offkey_dodge_bgm_vol_v1';
       const TOP5_KEY = 'offkey_dodge_top5_v1';
-      const META_KEY = 'offkey_dodge_meta_v1';
-      const HINT_KEY = 'offkey_dodge_hints_v1';
 
       const I18N = {
         zh: {
@@ -1415,26 +1508,7 @@
           bossKillToast: (pts) => `💥 擊倒走音評審！+${pts} 分、+1 護盾、脈衝全滿！`,
           bossName: '走音評審',
           bossShotName: '破音衝擊波',
-          fsUnavailableToast: '此視窗不支援全螢幕切換',
-          modNone: '標準模式',
-          modGlass: '⚡ 玻璃大砲 (1盾・2x)',
-          modGraze: '🌀 純享擦彈 (密・2x)',
-          frameLabel: '🎨 紅鳥外框造型（累積解鎖）',
-          frameName0: '經典紅框', frameSub0: '預設',
-          frameName1: '金耳機框', frameSub1: '擦彈 25 次',
-          frameName2: '賽博護盾', frameSub2: '擊倒 Boss 1',
-          frameUnlocked: '已解鎖',
-          frameLockedToast: '條件尚未達成，繼續挑戰解鎖！',
-          titleNovice: '稱號：鐵管學徒',
-          titleNinja: '稱號：擦彈忍者',
-          titleMaster: '稱號：鐵管達人',
-          bossStunText: '打斷！硬直！',
-          bossChargingToast: '⚠ 評審蓄力中！按 E 或衝刺打斷他！',
-          parryText: '護盾震波！',
-          goNewRecord: (g, gr) => `🎉 新紀錄！本場擦彈 ${g} 次${gr ? '（破個人紀錄！）' : ''}`,
-          goGapTop1: (diff, g, gr) => `距離 Top 1 還差 ${diff.toLocaleString()} 分・本場擦彈 ${g} 次${gr ? '（破紀錄！）' : ''}`,
-          firstGrazeHint: '⚡ 擦彈成功！會幫脈衝充能！',
-          firstPulseHint: '🟣 脈衝已滿！按 E 或點圓鈕清場！'
+          fsUnavailableToast: '此視窗不支援全螢幕切換'
         },
         en: {
           pageTitle: 'Off-Key Dodge — Red Bird vs Bad Songs',
@@ -1529,26 +1603,7 @@
           bossKillToast: (pts) => `💥 Boss defeated! +${pts} pts, +1 Shield, FULL Pulse!`,
           bossName: 'Off-Key Boss',
           bossShotName: 'Boss Shockwave',
-          fsUnavailableToast: 'Fullscreen is not supported in this view',
-          modNone: 'Standard',
-          modGlass: '⚡ Glass Cannon (1🛡️・2x)',
-          modGraze: '🌀 Graze Rush (Dense・2x)',
-          frameLabel: '🎨 Bird Frame (Unlockable)',
-          frameName0: 'Classic Red', frameSub0: 'Default',
-          frameName1: 'Gold ANC', frameSub1: '25 Grazes',
-          frameName2: 'Cyber Ring', frameSub2: '1 Boss KO',
-          frameUnlocked: 'Unlocked',
-          frameLockedToast: 'Keep playing to unlock this frame!',
-          titleNovice: 'Title: Pipe Rookie',
-          titleNinja: 'Title: Graze Ninja',
-          titleMaster: 'Title: Pipe Master',
-          bossStunText: 'STUNNED!',
-          bossChargingToast: '⚠ Boss charging! Interrupt with E or Boost!',
-          parryText: 'SHIELD BLAST!',
-          goNewRecord: (g, gr) => `🎉 NEW BEST! ${g} grazes${gr ? ' (PB!)' : ''}`,
-          goGapTop1: (diff, g, gr) => `${diff.toLocaleString()} pts to Top 1 • ${g} grazes${gr ? ' (PB!)' : ''}`,
-          firstGrazeHint: '⚡ Nice Graze! Charges Mute Pulse!',
-          firstPulseHint: '🟣 Pulse Full! Press E or tap button!'
+          fsUnavailableToast: 'Fullscreen is not supported in this view'
         }
       };
 
@@ -1624,6 +1679,11 @@
       const btnMute = document.getElementById('btnMute');
       const btnDash = document.getElementById('btnDash');
       const btnPulse = document.getElementById('btnPulse');
+      const pulseWrap = document.getElementById('pulseWrap');
+      const dashWrap = document.getElementById('dashWrap');
+      const pulseRingFill = document.getElementById('pulseRingFill');
+      const dashRingFill = document.getElementById('dashRingFill');
+      const SKILL_RING_CIRC = 289.03;
       const hudGraze = document.getElementById('hudGraze');
       const chipSlowMo = document.getElementById('chipSlowMo');
       const chipMagnet = document.getElementById('chipMagnet');
@@ -1646,14 +1706,6 @@
       const menuLbList = document.getElementById('menuLbList');
       const goLbList = document.getElementById('goLbList');
       const btnFullscreenMenu = document.getElementById('btnFullscreenMenu');
-      const pulseWrap = document.getElementById('pulseWrap');
-      const dashWrap = document.getElementById('dashWrap');
-      const pulseRing = document.getElementById('pulseRing');
-      const dashRing = document.getElementById('dashRing');
-      const goDiffHint = document.getElementById('goDiffHint');
-      const metaTitleBadge = document.getElementById('metaTitleBadge');
-      const modChips = Array.from(document.querySelectorAll('.mod-chip'));
-      const frameChips = Array.from(document.querySelectorAll('.frame-chip'));
       const btnStart = document.getElementById('btnStart');
       const btnResume = document.getElementById('btnResume');
       const btnRestart = document.getElementById('btnRestart');
@@ -1730,17 +1782,6 @@
         document.getElementById('goLbTitle').textContent = d.lbTitle;
         btnFullscreenMenu.textContent = d.btnFullscreen;
         renderAllLeaderboards();
-        document.getElementById('modNoneBtn').textContent = d.modNone;
-        document.getElementById('modGlassBtn').textContent = d.modGlass;
-        document.getElementById('modGrazeBtn').textContent = d.modGraze;
-        document.getElementById('frameSectionLabel').textContent = d.frameLabel;
-        document.getElementById('frameName0').textContent = d.frameName0;
-        document.getElementById('frameSub0').textContent = d.frameSub0;
-        document.getElementById('frameName1').textContent = d.frameName1;
-        document.getElementById('frameSub1').textContent = d.frameSub1;
-        document.getElementById('frameName2').textContent = d.frameName2;
-        document.getElementById('frameSub2').textContent = d.frameSub2;
-        renderMetaUI();
         renderBgmMenuUI();
         document.getElementById('hintTouch').textContent = d.hintTouch;
         btnStart.textContent = d.btnStart;
@@ -2193,66 +2234,6 @@
       let boss = null;
       let nextBossTime = 55;
       let top5Records = [];
-      const BGM_BPM = { original: 120, skyhigh: 128, invincible: 110 };
-      const RING_CIRC = 226.2;
-      let beatPulse = 0;
-      let hitstopTime = 0;
-      let impactScale = 1.0;
-      let activeMod = 'none';
-      let pendingWaves = [];
-      let metaStats = { totalGrazes: 0, bossKills: 0, bestGrazeRun: 0, selectedFrame: 'default' };
-      let hintsSeen = { graze: false, pulse: false };
-      try {
-        const ms = JSON.parse(localStorage.getItem(META_KEY) || 'null');
-        if (ms && typeof ms === 'object') {
-          metaStats.totalGrazes = Number(ms.totalGrazes) || 0;
-          metaStats.bossKills = Number(ms.bossKills) || 0;
-          metaStats.bestGrazeRun = Number(ms.bestGrazeRun) || 0;
-          if (ms.selectedFrame) metaStats.selectedFrame = ms.selectedFrame;
-        }
-        const hs = JSON.parse(localStorage.getItem(HINT_KEY) || 'null');
-        if (hs && typeof hs === 'object') {
-          hintsSeen.graze = Boolean(hs.graze);
-          hintsSeen.pulse = Boolean(hs.pulse);
-        }
-      } catch {}
-      function saveMeta() { try { localStorage.setItem(META_KEY, JSON.stringify(metaStats)); } catch {} }
-      function saveHints() { try { localStorage.setItem(HINT_KEY, JSON.stringify(hintsSeen)); } catch {} }
-      function getModScoreMult() { return activeMod === 'glass' ? 2.0 : 1.0; }
-      function getModGrazeMult() { return activeMod === 'graze' ? 2.0 : 1.0; }
-      function getFrameUnlocked(key) {
-        if (key === 'gold_anc') return metaStats.totalGrazes >= 25;
-        if (key === 'cyber_ring') return metaStats.bossKills >= 1;
-        return true;
-      }
-      function getPlayerTitle() {
-        const d = t();
-        if (metaStats.bossKills >= 3 || metaStats.totalGrazes >= 80) return d.titleMaster;
-        if (metaStats.bossKills >= 1 || metaStats.totalGrazes >= 25) return d.titleNinja;
-        return d.titleNovice;
-      }
-      function triggerHitstop(duration = 0.042, zoom = 1.032) {
-        hitstopTime = Math.max(hitstopTime, duration);
-        impactScale = Math.max(impactScale, zoom);
-      }
-      function popElement(el) {
-        if (!el) return;
-        el.classList.remove('hint-pop');
-        void el.offsetWidth;
-        el.classList.add('hint-pop');
-      }
-      function renderMetaUI() {
-        const d = t();
-        if (metaTitleBadge) metaTitleBadge.textContent = getPlayerTitle();
-        frameChips.forEach(chip => {
-          const fk = chip.dataset.frame;
-          const unlocked = getFrameUnlocked(fk);
-          chip.classList.toggle('locked', !unlocked);
-          chip.classList.toggle('active', metaStats.selectedFrame === fk && unlocked);
-          const sub = chip.querySelector('.f-sub');
-          if (sub && unlocked && fk !== 'default') sub.textContent = d.frameUnlocked;
-        });
-      }
 
       function initBgNotes() {
         bgNotes = [];
@@ -2312,10 +2293,6 @@
         feverTriggeredForCombo = false;
         boss = null;
         nextBossTime = 55;
-        beatPulse = 0;
-        hitstopTime = 0;
-        impactScale = 1.0;
-        pendingWaves = [];
         boostReady = true;
         boostChargeTarget = 0;
         player = {
@@ -2325,7 +2302,7 @@
           vy: 0,
           r: 24,
           tilt: 0,
-          shield: activeMod === 'glass' ? 1 : currentDiff.startShield,
+          shield: currentDiff.startShield,
           invuln: 1.0,
           dashTime: 0,
           trail: []
@@ -2349,28 +2326,17 @@
         if (feverTime > 0) chipFever.textContent = t().feverChip(feverTime.toFixed(1));
         chipBoss.classList.toggle('hidden', !boss);
         if (boss) chipBoss.textContent = t().bossChip(boss.hp);
+        const pulsePct = Math.max(0, Math.min(1, pulseCharge / 100));
+        if (pulseRingFill) {
+          pulseRingFill.style.strokeDashoffset = String(SKILL_RING_CIRC * (1 - pulsePct));
+          pulseRingFill.classList.toggle('ready', pulseCharge >= 100);
+        }
         if (pulseCharge >= 100) {
           btnPulse.classList.remove('cooling');
           btnPulse.textContent = t().pulse;
         } else {
           btnPulse.classList.add('cooling');
           btnPulse.textContent = `${Math.floor(pulseCharge)}%`;
-        }
-        if (pulseRing) {
-          pulseRing.style.strokeDashoffset = String(RING_CIRC * (1 - Math.max(0, Math.min(1, pulseCharge / 100))));
-        }
-        if (dashRing) {
-          if (player.dashTime > 0) {
-            dashRing.classList.add('gold');
-            dashRing.style.strokeDashoffset = String(RING_CIRC * (1 - Math.max(0, Math.min(1, player.dashTime / 3.0))));
-          } else if (!boostReady) {
-            dashRing.classList.remove('gold');
-            const pct = Math.max(0, Math.min(1, 1 - (boostChargeTarget - score) / 500));
-            dashRing.style.strokeDashoffset = String(RING_CIRC * (1 - pct));
-          } else {
-            dashRing.classList.remove('gold');
-            dashRing.style.strokeDashoffset = '0';
-          }
         }
 
         const showCombo = state === 'playing' && combo > 1;
@@ -2380,15 +2346,31 @@
         }
 
         if (player.dashTime > 0) {
+          const dashFrac = Math.max(0, Math.min(1, player.dashTime / 3.0));
+          if (dashRingFill) {
+            dashRingFill.style.strokeDashoffset = String(SKILL_RING_CIRC * (1 - dashFrac));
+            dashRingFill.classList.add('active');
+            dashRingFill.classList.remove('ready');
+          }
           btnDash.classList.remove('cooling');
           btnDash.classList.add('active');
           btnDash.textContent = `${player.dashTime.toFixed(1)}s`;
         } else if (!boostReady) {
           const remain = Math.max(0, Math.ceil(boostChargeTarget - score));
+          const chargeFrac = Math.max(0, Math.min(1, (500 - remain) / 500));
+          if (dashRingFill) {
+            dashRingFill.style.strokeDashoffset = String(SKILL_RING_CIRC * (1 - chargeFrac));
+            dashRingFill.classList.remove('active', 'ready');
+          }
           btnDash.classList.remove('active');
           btnDash.classList.add('cooling');
           btnDash.textContent = lang === 'en' ? `${remain}\npts` : `還差\n${remain}分`;
         } else {
+          if (dashRingFill) {
+            dashRingFill.style.strokeDashoffset = '0';
+            dashRingFill.classList.remove('active');
+            dashRingFill.classList.add('ready');
+          }
           btnDash.classList.remove('active', 'cooling');
           btnDash.textContent = t().dash;
         }
@@ -2443,8 +2425,6 @@
         if (pulseCharge >= 100 && !pulseWasReady) {
           pulseWasReady = true;
           showToast(t().pulseReadyToast);
-          popElement(btnPulse);
-          if (!hintsSeen.pulse) { hintsSeen.pulse = true; saveHints(); showToast(t().firstPulseHint); }
           spawnParticles(player.x, player.y, '#b97aff', 18, 160);
         }
       }
@@ -2459,7 +2439,6 @@
         vibrate([30, 20, 45]);
         triggerShake(9, 0.28);
         spawnParticles(player.x, player.y, '#b97aff', 26, 250);
-        triggerHitstop(0.04, 1.03);
         let cleared = 0;
         let gained = 0;
         for (let i = enemies.length - 1; i >= 0; i--) {
@@ -2501,9 +2480,29 @@
         const gapIndex = Math.floor(Math.random() * count);
         const fromTop = Math.random() < 0.5;
         const song = BAD_SONGS[Math.floor(Math.random() * BAD_SONGS.length)];
-        pendingWaves.push({ count, gapIndex, fromTop, song, timer: 0.45, maxTimer: 0.45 });
+        const speed = 112 * currentDiff.speedMult * Math.min(1.55, getScoreSpeedMultiplier());
+        for (let i = 0; i < count; i++) {
+          if (i === gapIndex) continue;
+          const x = ((i + 0.5) / count) * width;
+          const y = fromTop ? -42 : height + 42;
+          enemies.push({
+            type: 'drifter',
+            symbol: song.symbol,
+            label: song.label,
+            en: song.en,
+            color: song.color,
+            x,
+            y,
+            vx: 0,
+            vy: fromTop ? speed : -speed,
+            r: 22,
+            rot: 0,
+            wobble: i * 0.5,
+            life: 16
+          });
+        }
         showToast(t().waveToast);
-        triggerShake(4, 0.18);
+        triggerShake(5, 0.22);
       }
 
       function spawnBoss() {
@@ -2519,9 +2518,7 @@
           maxHp: 3,
           shotTimer: 2.2,
           hitCooldown: 0,
-          wobble: 0,
-          charging: 0,
-          stunTimer: 0
+          wobble: 0
         };
         showToast(t().bossWarnToast);
         triggerShake(8, 0.32);
@@ -2531,22 +2528,10 @@
         if (!boss || boss.hitCooldown > 0) return;
         boss.hp -= amount;
         boss.hitCooldown = 0.65;
-        if (boss.charging > 0) {
-          boss.charging = 0;
-          boss.stunTimer = 1.8;
-          cores.push({ x: boss.x, y: boss.y, r: 15, pulse: 0, life: 10 });
-          addFloatingText(boss.x, boss.y - 54, t().bossStunText, '#4dff9e', 16);
-          triggerHitstop(0.048, 1.036);
-        } else {
-          triggerHitstop(0.032, 1.022);
-        }
         triggerShake(11, 0.3);
         sfxPipeHit(0.75);
         spawnParticles(boss.x, boss.y, '#ffcf4a', 22, 220);
         if (boss.hp <= 0) {
-          metaStats.bossKills += 1;
-          saveMeta();
-          triggerHitstop(0.055, 1.045);
           const pts = Math.round(400 * currentDiff.scoreMult * (feverTime > 0 ? 2 : 1));
           score += pts;
           player.shield = Math.min(4, player.shield + 1);
@@ -2644,6 +2629,7 @@
         menuOverlay.classList.toggle('hidden', next !== 'menu');
         dashWrap.classList.toggle('hidden', next !== 'playing');
         pulseWrap.classList.toggle('hidden', next !== 'playing');
+
         joystickZone.classList.toggle('hidden', next !== 'playing');
         if (next !== 'playing') resetJoystick();
         btnPause.textContent = next === 'paused' ? t().resumeHud : t().pause;
@@ -2727,19 +2713,6 @@
         goCause.textContent = t().goCause(getSongLabel(lastHitSongObj));
         recordTop5(score, maxCombo, grazeCount, currentDiffKey);
         renderAllLeaderboards();
-        const isNewGrazePB = grazeCount > metaStats.bestGrazeRun;
-        if (isNewGrazePB) { metaStats.bestGrazeRun = grazeCount; saveMeta(); }
-        if (goDiffHint) {
-          const topList = loadTop5();
-          const top1 = topList.length ? topList[0].score : Math.floor(bestScore);
-          const cur = Math.floor(score);
-          if (cur >= top1 && cur > 0) {
-            goDiffHint.textContent = t().goNewRecord(grazeCount, isNewGrazePB);
-          } else {
-            goDiffHint.textContent = t().goGapTop1(Math.max(1, top1 - cur), grazeCount, isNewGrazePB);
-          }
-        }
-        renderMetaUI();
         setState('gameover');
       }
 
@@ -2772,21 +2745,10 @@
 
         if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
         if (state !== 'playing') return;
-        if (impactScale > 1.001) {
-          impactScale += (1 - impactScale) * Math.min(1, dt * 16);
-        } else {
-          impactScale = 1.0;
-        }
-        if (hitstopTime > 0) {
-          hitstopTime = Math.max(0, hitstopTime - dt);
-          return;
-        }
-        const bpm = BGM_BPM[selectedBgmKey] || 120;
-        beatPulse = Math.pow(Math.max(0, Math.sin(elapsed * (bpm / 60) * Math.PI)), 2.2);
 
         elapsed += dt;
-        score += dt * (4 + combo * 1) * currentDiff.scoreMult * getModScoreMult();
-        if (feverTime > 0) score += dt * (4 + combo * 1) * currentDiff.scoreMult * getModScoreMult();
+        score += dt * (4 + combo * 1) * currentDiff.scoreMult;
+        if (feverTime > 0) score += dt * (4 + combo * 1) * currentDiff.scoreMult;
 
         const newTier = Math.floor(score / 1000);
         if (newTier > lastSpeedTier) {
@@ -2859,51 +2821,16 @@
           spawnBoss();
           nextBossTime += 55;
         }
-        for (let i = pendingWaves.length - 1; i >= 0; i--) {
-          const pw = pendingWaves[i];
-          pw.timer -= dt;
-          if (pw.timer <= 0) {
-            const speed = 112 * currentDiff.speedMult * Math.min(1.55, getScoreSpeedMultiplier());
-            for (let j = 0; j < pw.count; j++) {
-              if (j === pw.gapIndex) continue;
-              const x = ((j + 0.5) / pw.count) * width;
-              const y = pw.fromTop ? -42 : height + 42;
-              enemies.push({
-                type: 'drifter',
-                symbol: pw.song.symbol,
-                label: pw.song.label,
-                en: pw.song.en,
-                color: pw.song.color,
-                x, y,
-                vx: 0,
-                vy: pw.fromTop ? speed : -speed,
-                r: 22, rot: 0, wobble: j * 0.5, life: 16
-              });
-            }
-            pendingWaves.splice(i, 1);
-          }
-        }
         if (boss) {
           boss.wobble += dt * 4.5;
-          if (boss.stunTimer > 0) {
-            boss.stunTimer = Math.max(0, boss.stunTimer - dt);
-            boss.charging = 0;
-          }
           if (boss.hitCooldown > 0) boss.hitCooldown = Math.max(0, boss.hitCooldown - dt);
           const ba = Math.atan2(player.y - boss.y, player.x - boss.x);
           const bSpeed = (slowMoTime > 0 ? 32 : 70) * currentDiff.speedMult;
           boss.x += Math.cos(ba) * bSpeed * dt;
           boss.y += Math.sin(ba) * bSpeed * dt;
           boss.shotTimer -= dt * (slowMoTime > 0 ? 0.5 : 1);
-          if (boss.stunTimer <= 0 && boss.shotTimer <= 0.6 && boss.charging === 0) {
-            boss.charging = 0.6;
-          }
-          if (boss.charging > 0 && boss.stunTimer <= 0) {
-            boss.charging = Math.max(0, boss.charging - dt);
-          }
-          if (boss.stunTimer <= 0 && boss.shotTimer <= 0) {
+          if (boss.shotTimer <= 0) {
             boss.shotTimer = 2.6;
-            boss.charging = 0;
             const ringCount = 6;
             const shotSpeed = 128 * currentDiff.speedMult;
             for (let k = 0; k < ringCount; k++) {
@@ -2968,7 +2895,7 @@
 
         // Spawning
         spawnTimer -= dt;
-        const interval = Math.max(currentDiff.spawnMin * (activeMod === 'graze' ? 0.72 : 1), (currentDiff.spawnBase - elapsed * 0.012) * (activeMod === 'graze' ? 0.78 : 1));
+        const interval = Math.max(currentDiff.spawnMin, currentDiff.spawnBase - elapsed * 0.012);
         if (spawnTimer <= 0) {
           spawnEnemy();
           if (elapsed > 14 && Math.random() < currentDiff.doubleChance) spawnEnemy();
@@ -3041,17 +2968,6 @@
                 sfxShieldBreak();
                 vibrate([45, 35, 65]);
                 triggerShake(10, 0.32);
-                triggerHitstop(0.042, 1.03);
-                for (let j = enemies.length - 1; j >= 0; j--) {
-                  const oe = enemies[j];
-                  const pd = Math.hypot(oe.x - player.x, oe.y - player.y);
-                  if (pd > 0 && pd < 190) {
-                    const pa = Math.atan2(oe.y - player.y, oe.x - player.x);
-                    oe.vx = Math.cos(pa) * 280;
-                    oe.vy = Math.sin(pa) * 280;
-                  }
-                }
-                addFloatingText(player.x, player.y - 36, t().parryText, '#7df1ff', 14);
                 spawnParticles(player.x, player.y, '#ff4da6', 24, 210);
                 addFloatingText(player.x, player.y - 10, t().shieldBreak(getSongLabel(e)), '#ff7597', 15);
                 enemies.splice(i, 1);
@@ -3065,10 +2981,7 @@
             if (dist < player.r + e.r + 34) {
               e.grazed = true;
               grazeCount += 1;
-              const pts = Math.round(12 * combo * currentDiff.scoreMult * getModGrazeMult() * getModScoreMult());
-              metaStats.totalGrazes += 1;
-              saveMeta();
-              if (!hintsSeen.graze) { hintsSeen.graze = true; saveHints(); showToast(t().firstGrazeHint); }
+              const pts = Math.round(12 * combo * currentDiff.scoreMult);
               score += pts;
               addPulseCharge(10);
               sfxGraze();
@@ -3174,13 +3087,9 @@
         const barCount = Math.min(36, Math.max(16, Math.floor(width / 36)));
         const barW = width / barCount;
         ctx.save();
-        const eqSpeed = 3.2 * (feverTime > 0 ? 1.55 : boss ? 1.35 : 1.0) * Math.min(1.8, getScoreSpeedMultiplier());
-        const eqAmp = 44 + beatPulse * 34;
         for (let i = 0; i < barCount; i++) {
-          const h = 16 + Math.abs(Math.sin(elapsed * eqSpeed + i * 0.48)) * eqAmp;
-          if (feverTime > 0) ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 207, 74, 0.16)' : 'rgba(255, 255, 255, 0.08)';
-          else if (boss) ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 45, 78, 0.15)' : 'rgba(255, 110, 120, 0.07)';
-          else ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 69, 88, 0.075)' : 'rgba(255, 207, 74, 0.05)';
+          const h = 18 + Math.abs(Math.sin(elapsed * 3.2 + i * 0.48)) * 46;
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 69, 88, 0.08)' : 'rgba(255, 207, 74, 0.06)';
           ctx.fillRect(i * barW + 3, height - h, barW - 6, h);
         }
 
@@ -3191,7 +3100,7 @@
           ctx.save();
           ctx.translate(n.x + Math.sin(n.phase) * 14, n.y);
           ctx.font = `700 ${n.size}px Inter, system-ui, sans-serif`;
-          ctx.fillStyle = `rgba(255, 196, 224, ${n.alpha * 0.65})`;
+          ctx.fillStyle = `rgba(255, 196, 224, ${n.alpha})`;
           ctx.fillText(n.glyph, 0, 0);
           ctx.restore();
         }
@@ -3206,11 +3115,6 @@
         }
 
         ctx.clearRect(-24, -24, width + 48, height + 48);
-        if (impactScale > 1.001) {
-          ctx.translate(width / 2, height / 2);
-          ctx.scale(impactScale, impactScale);
-          ctx.translate(-width / 2, -height / 2);
-        }
         drawBackground();
         if (slowMoTime > 0) {
           ctx.save();
@@ -3228,16 +3132,6 @@
         if (boss) {
           ctx.save();
           ctx.translate(boss.x, boss.y);
-          if (boss.charging > 0) {
-            ctx.save();
-            ctx.strokeStyle = 'rgba(255, 207, 74, 0.85)';
-            ctx.lineWidth = 4;
-            ctx.setLineDash([8, 6]);
-            ctx.beginPath();
-            ctx.arc(0, 0, boss.r + 22 + Math.sin(elapsed * 26) * 6, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
-          }
           // Boss HP arc ring
           const hpFrac = Math.max(0, boss.hp / boss.maxHp);
           ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
@@ -3309,19 +3203,6 @@
           ctx.restore();
         }
 
-        for (const pw of pendingWaves) {
-          const alpha = 0.25 + (1 - pw.timer / pw.maxTimer) * 0.55;
-          ctx.save();
-          ctx.strokeStyle = `rgba(255, 90, 120, ${alpha})`;
-          ctx.lineWidth = 3;
-          ctx.setLineDash([10, 8]);
-          const yLine = pw.fromTop ? 18 : height - 18;
-          ctx.beginPath();
-          ctx.moveTo(0, yLine);
-          ctx.lineTo(width, yLine);
-          ctx.stroke();
-          ctx.restore();
-        }
         // Collectibles (ANC headphone orbs)
         for (const c of cores) {
           const s = 1 + Math.sin(c.pulse) * 0.14;
@@ -3456,9 +3337,8 @@
 
           // Glow ring
           ctx.shadowBlur = player.dashTime > 0 ? 28 : 18;
-          const frameCol = player.dashTime > 0 ? '#ffcf4a' : metaStats.selectedFrame === 'gold_anc' && getFrameUnlocked('gold_anc') ? '#ffcf4a' : metaStats.selectedFrame === 'cyber_ring' && getFrameUnlocked('cyber_ring') ? '#44e8ff' : '#ff4558';
-          ctx.shadowColor = frameCol;
-          ctx.fillStyle = frameCol;
+          ctx.shadowColor = player.dashTime > 0 ? '#ffcf4a' : '#ff4558';
+          ctx.fillStyle = player.dashTime > 0 ? '#ffcf4a' : '#ff4558';
           ctx.beginPath();
           ctx.arc(0, 0, player.r + 2.5, 0, Math.PI * 2);
           ctx.fill();
@@ -3591,25 +3471,6 @@
       btnBgmFromOver.addEventListener('click', openMenu);
       btnCloseMenu.addEventListener('click', closeMenu);
       btnFullscreenMenu.addEventListener('click', toggleFullscreen);
-      modChips.forEach(chip => {
-        chip.addEventListener('click', () => {
-          ensureAudio();
-          activeMod = chip.dataset.mod || 'none';
-          modChips.forEach(c => c.classList.toggle('active', c.dataset.mod === activeMod));
-        });
-      });
-      frameChips.forEach(chip => {
-        chip.addEventListener('click', () => {
-          const fk = chip.dataset.frame;
-          if (!getFrameUnlocked(fk)) {
-            showToast(t().frameLockedToast);
-            return;
-          }
-          metaStats.selectedFrame = fk;
-          saveMeta();
-          renderMetaUI();
-        });
-      });
       btnBackHomeFromMenu.addEventListener('click', () => {
         stopPreviewAudio();
         pauseBGM();
