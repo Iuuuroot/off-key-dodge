@@ -62,7 +62,7 @@ jobs:
           print(f"Bumped to versionCode={run_num}, versionName=1.0.{run_num}")
           PY
 
-            - name: Apply custom icon.png if present
+      - name: Apply custom icon.png if present
         run: |
           if [ -f icon.png ]; then
             pip install --quiet Pillow
