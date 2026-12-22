@@ -1193,6 +1193,73 @@
       .skill-wrap .dash-btn { width: 60px; height: 60px; }
       .skill-wrap .pulse-btn { width: 50px; height: 50px; }
     }
+
+    /* === New Skill: Cover Ears (摀耳) — Repels nearby notes, matches 64822.jpg === */
+    .ears-wrap {
+      width: 72px;
+      height: 72px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ears-wrap.hidden { display: none; }
+    .skill-ring-fill.ears {
+      stroke: #ff3b5c;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 6px rgba(255, 59, 92, 0.72));
+      transition: stroke-dashoffset 0.1s linear;
+    }
+    .ears-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      background: rgba(18, 16, 22, 0.9);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      will-change: transform;
+      transition: transform 0.08s ease, color 0.12s ease, opacity 0.12s ease, border-color 0.12s ease;
+    }
+    .ears-btn:active { transform: scale(0.9); }
+    .ears-btn.cooling {
+      color: rgba(255, 255, 255, 0.62);
+      border-color: rgba(255, 255, 255, 0.1);
+      opacity: 0.9;
+      cursor: not-allowed;
+    }
+    .ears-badge-icon {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 22px;
+      height: 22px;
+      pointer-events: none;
+      z-index: 4;
+      color: #ffffff;
+      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.85));
+    }
+    @media (max-width: 640px) {
+      .ears-wrap { width: 62px; height: 62px; }
+      .ears-btn { width: 52px; height: 52px; font-size: 11.5px; }
+      .ears-badge-icon { top: 2px; left: 2px; width: 19px; height: 19px; }
+    }
+    @media (max-width: 390px) {
+      .ears-wrap { width: 56px; height: 56px; }
+      .ears-btn { width: 46px; height: 46px; font-size: 11px; }
+      .ears-badge-icon { top: 1px; left: 1px; width: 17px; height: 17px; }
+    }
   </style>
 </head>
 <body>
@@ -1236,6 +1303,17 @@
     </div>
 
     <div class="touch-controls">
+      <div id="earsWrap" class="skill-wrap ears-wrap hidden">
+        <svg class="skill-ring" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="skill-ring-track" cx="50" cy="50" r="46"></circle>
+          <circle id="earsRingFill" class="skill-ring-fill ears" cx="50" cy="50" r="46"></circle>
+        </svg>
+        <svg class="ears-badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 12a6 6 0 0 1 12 0c0 3.2-1.8 5.2-3.4 6.6-.9.8-1.6 1.8-2.1 2.4-.7.8-2 .8-2.5-.1-.5-.9-.6-1.9-.6-2.8"/>
+          <path d="M9.5 11.5a2.8 2.8 0 0 1 5.2 1.2c0 1.3-.9 2.2-1.9 2.9"/>
+        </svg>
+        <button id="btnCoverEars" class="ears-btn" type="button">摀耳</button>
+      </div>
       <div id="pulseWrap" class="skill-wrap pulse-wrap hidden">
         <svg class="skill-ring" viewBox="0 0 100 100" aria-hidden="true">
           <circle class="skill-ring-track" cx="50" cy="50" r="46"></circle>
@@ -1464,6 +1542,10 @@
           grazeLbl: '擦彈',
           pulse: '脈衝',
           hintPulse: '音爆脈衝清場 (E)',
+          earsBtn: '摀耳',
+          earsReadyToast: '摀耳充能完成！按 Q 或點按鈕彈開音符！',
+          earsCastText: (n, s) => `彈開 x${n} +${s}`,
+          earsCastEmpty: '摀耳震退！',
           grazeText: (s) => `擦彈 +${s}`,
           pulseReadyToast: '音爆脈衝充能完成！按 E 或點按鈕清場！',
           pulseCastText: (n, s) => `消音脈衝 x${n} +${s}`,
@@ -1559,6 +1641,10 @@
           grazeLbl: 'Graze',
           pulse: 'PULSE',
           hintPulse: 'Mute Pulse Clear (E)',
+          earsBtn: 'EARS',
+          earsReadyToast: 'Cover Ears ready! Press Q or tap to repel notes!',
+          earsCastText: (n, s) => `REPEL x${n} +${s}`,
+          earsCastEmpty: 'REPELLED!',
           grazeText: (s) => `GRAZE +${s}`,
           pulseReadyToast: 'Mute Pulse ready! Press E or tap button!',
           pulseCastText: (n, s) => `PULSE x${n} +${s}`,
@@ -1679,6 +1765,9 @@
       const btnMute = document.getElementById('btnMute');
       const btnDash = document.getElementById('btnDash');
       const btnPulse = document.getElementById('btnPulse');
+      const earsWrap = document.getElementById('earsWrap');
+      const earsRingFill = document.getElementById('earsRingFill');
+      const btnCoverEars = document.getElementById('btnCoverEars');
       const pulseWrap = document.getElementById('pulseWrap');
       const dashWrap = document.getElementById('dashWrap');
       const pulseRingFill = document.getElementById('pulseRingFill');
@@ -2198,6 +2287,12 @@
 
       let boostReady = true;
       let boostChargeTarget = 0;
+      const EARS_CHARGE_PTS = 300;
+      let coverEarsReady = true;
+      let coverEarsChargeStart = 0;
+      let coverEarsChargeTarget = 0;
+      let earWaves = [];
+      const EARS_RING_CIRC = 2 * Math.PI * 46;
 
       let player = {
         x: 400,
@@ -2295,6 +2390,10 @@
         nextBossTime = 55;
         boostReady = true;
         boostChargeTarget = 0;
+        coverEarsReady = true;
+        coverEarsChargeStart = 0;
+        coverEarsChargeTarget = 0;
+        earWaves = [];
         player = {
           x: width / 2,
           y: height / 2,
@@ -2338,6 +2437,13 @@
           btnPulse.classList.add('cooling');
           btnPulse.textContent = `${Math.floor(pulseCharge)}%`;
         }
+        if (earsRingFill) {
+          earsRingFill.style.strokeDasharray = `${EARS_RING_CIRC}`;
+          const earsFrac = coverEarsReady ? 1 : Math.max(0, Math.min(1, (score - coverEarsChargeStart) / EARS_CHARGE_PTS));
+          earsRingFill.style.strokeDashoffset = `${EARS_RING_CIRC * (1 - earsFrac)}`;
+        }
+        btnCoverEars.classList.toggle('cooling', !coverEarsReady);
+        btnCoverEars.textContent = t().earsBtn;
 
         const showCombo = state === 'playing' && combo > 1;
         comboBarWrap.classList.toggle('active', showCombo);
@@ -2426,6 +2532,57 @@
           pulseWasReady = true;
           showToast(t().pulseReadyToast);
           spawnParticles(player.x, player.y, '#b97aff', 18, 160);
+        }
+      }
+
+      function triggerCoverEars() {
+        if (state !== 'playing' || !coverEarsReady) return;
+        coverEarsReady = false;
+        coverEarsChargeStart = score;
+        coverEarsChargeTarget = score + EARS_CHARGE_PTS;
+        const maxR = width <= 640 ? 185 : 230;
+        earWaves.push({ x: player.x, y: player.y, r: player.r, maxR, life: 0.36, maxLife: 0.36 });
+        playTone(520, 210, 0.18, 'triangle', 0.08, 0);
+        playTone(300, 680, 0.16, 'sine', 0.065, 0.05);
+        vibrate(28);
+        triggerShake(6, 0.2);
+        spawnParticles(player.x, player.y, '#ff3b5c', 18, 190);
+        let bounced = 0;
+        let gained = 0;
+        for (const e of enemies) {
+          const dx = e.x - player.x;
+          const dy = e.y - player.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist <= maxR) {
+            const nx = dist > 0.01 ? dx / dist : (Math.random() - 0.5);
+            const ny = dist > 0.01 ? dy / dist : -1;
+            const pushSpeed = Math.max(360, Math.hypot(e.vx, e.vy) * 1.9);
+            e.vx = nx * pushSpeed;
+            e.vy = ny * pushSpeed;
+            e.repelled = true;
+            e.repelTimer = 1.25;
+            e.type = 'drifter';
+            bounced += 1;
+            gained += Math.round(10 * combo * currentDiff.scoreMult);
+            spawnParticles(e.x, e.y, '#ff8599', 6, 120);
+          }
+        }
+        if (boss) {
+          const bdx = boss.x - player.x;
+          const bdy = boss.y - player.y;
+          const bdist = Math.hypot(bdx, bdy);
+          if (bdist <= maxR + boss.r) {
+            const nx = bdist > 0.01 ? bdx / bdist : 0;
+            const ny = bdist > 0.01 ? bdy / bdist : -1;
+            boss.x = Math.min(Math.max(boss.x + nx * 95, boss.r + 12), width - boss.r - 12);
+            boss.y = Math.min(Math.max(boss.y + ny * 95, boss.r + 12), height - boss.r - 12);
+          }
+        }
+        if (bounced > 0) {
+          score += gained;
+          addFloatingText(player.x, player.y - player.r - 22, t().earsCastText(bounced, gained), '#ff8599', 15);
+        } else {
+          addFloatingText(player.x, player.y - player.r - 22, t().earsCastEmpty, '#ffffff', 14);
         }
       }
 
@@ -2629,6 +2786,7 @@
         menuOverlay.classList.toggle('hidden', next !== 'menu');
         dashWrap.classList.toggle('hidden', next !== 'playing');
         pulseWrap.classList.toggle('hidden', next !== 'playing');
+        earsWrap.classList.toggle('hidden', next !== 'playing');
 
         joystickZone.classList.toggle('hidden', next !== 'playing');
         if (next !== 'playing') resetJoystick();
@@ -2889,6 +3047,18 @@
           showToast(t().boostReadyToast);
           spawnParticles(player.x, player.y, '#38b6ff', 14, 140);
         }
+        if (!coverEarsReady && score >= coverEarsChargeTarget) {
+          coverEarsReady = true;
+          showToast(t().earsReadyToast);
+          spawnParticles(player.x, player.y, '#ff3b5c', 14, 140);
+        }
+        for (let i = earWaves.length - 1; i >= 0; i--) {
+          const w = earWaves[i];
+          w.life -= dt;
+          const prog = 1 - Math.max(0, w.life / w.maxLife);
+          w.r = player.r + (w.maxR - player.r) * prog;
+          if (w.life <= 0) earWaves.splice(i, 1);
+        }
 
         player.trail.push({ x: player.x, y: player.y, r: player.r * (player.dashTime > 0 ? 0.95 : 0.65) });
         if (player.trail.length > (player.dashTime > 0 ? 16 : 9)) player.trail.shift();
@@ -2947,6 +3117,7 @@
           }
 
           if (Math.hypot(player.x - e.x, player.y - e.y) < player.r + e.r - 6) {
+            if (e.repelled) continue;
             if (player.dashTime > 0) {
               combo = Math.min(combo + 1, 20);
               maxCombo = Math.max(maxCombo, combo);
@@ -3202,6 +3373,24 @@
           ctx.stroke();
           ctx.restore();
         }
+        for (const w of earWaves) {
+          const frac = Math.max(0, w.life / w.maxLife);
+          ctx.save();
+          ctx.globalAlpha = frac;
+          ctx.strokeStyle = '#ff3b5c';
+          ctx.lineWidth = 6 * frac + 2;
+          ctx.shadowBlur = 20;
+          ctx.shadowColor = '#ff3b5c';
+          ctx.beginPath();
+          ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(w.x, w.y, Math.max(4, w.r - 6), 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
 
         // Collectibles (ANC headphone orbs)
         for (const c of cores) {
@@ -3418,6 +3607,9 @@
         } else if (e.code === 'KeyE') {
           ensureAudio();
           triggerPulse();
+        } else if (e.code === 'KeyQ') {
+          ensureAudio();
+          triggerCoverEars();
         } else if (e.code === 'KeyP') {
           togglePause();
         } else if (e.code === 'KeyB') {
@@ -3539,6 +3731,18 @@
       };
       btnPulse.addEventListener('pointerdown', onPulseTrigger);
       btnPulse.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+
+      const onCoverEarsTrigger = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        ensureAudio();
+        triggerCoverEars();
+      };
+      btnCoverEars.addEventListener('pointerdown', onCoverEarsTrigger);
+      btnCoverEars.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
       });
