@@ -62,41 +62,42 @@ jobs:
           print(f"Bumped to versionCode={run_num}, versionName=1.0.{run_num}")
           PY
 
-      - name: Apply custom icon.png if present
+            - name: Apply custom icon.png if present
         run: |
           if [ -f icon.png ]; then
             pip install --quiet Pillow
             python3 - << 'PY'
-            from pathlib import Path
-            from PIL import Image, ImageDraw
-            src = Image.open("icon.png").convert("RGBA")
-            w, h = src.size
-            side = min(w, h)
-            sq = src.crop(((w - side)//2, (h - side)//2, (w + side)//2, (h + side)//2))
-            sizes = {
-                "mipmap-mdpi": 48,
-                "mipmap-hdpi": 72,
-                "mipmap-xhdpi": 96,
-                "mipmap-xxhdpi": 144,
-                "mipmap-xxxhdpi": 192,
-            }
-            res = Path("android/app/src/main/res")
-            for folder, px in sizes.items():
-                d = res / folder
-                d.mkdir(parents=True, exist_ok=True)
-                img = sq.resize((px, px), Image.Resampling.LANCZOS)
-                img.save(d / "ic_launcher.png")
-                img.save(d / "ic_launcher_foreground.png")
-                mask = Image.new("L", (px, px), 0)
-                ImageDraw.Draw(mask).ellipse((0, 0, px - 1, px - 1), fill=255)
-                rnd = Image.new("RGBA", (px, px), (0, 0, 0, 0))
-                rnd.paste(img, (0, 0), mask)
-                rnd.save(d / "ic_launcher_round.png")
-            print("Applied custom icon.png to all mipmap densities!")
-            PY
+          from pathlib import Path
+          from PIL import Image, ImageDraw
+          src = Image.open("icon.png").convert("RGBA")
+          w, h = src.size
+          side = min(w, h)
+          sq = src.crop(((w - side)//2, (h - side)//2, (w + side)//2, (h + side)//2))
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          res = Path("android/app/src/main/res")
+          for folder, px in sizes.items():
+              d = res / folder
+              d.mkdir(parents=True, exist_ok=True)
+              img = sq.resize((px, px), Image.Resampling.LANCZOS)
+              img.save(d / "ic_launcher.png")
+              img.save(d / "ic_launcher_foreground.png")
+              mask = Image.new("L", (px, px), 0)
+              ImageDraw.Draw(mask).ellipse((0, 0, px - 1, px - 1), fill=255)
+              rnd = Image.new("RGBA", (px, px), (0, 0, 0, 0))
+              rnd.paste(img, (0, 0), mask)
+              rnd.save(d / "ic_launcher_round.png")
+          print("Applied custom icon.png to all mipmap densities!")
+          PY
           else
             echo "No icon.png found in repo root — keeping default Capacitor icon."
           fi
+
 
       - name: Build Signed Release APK (or Debug fallback)
         env:
