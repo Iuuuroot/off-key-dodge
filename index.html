@@ -1329,6 +1329,145 @@
       background: linear-gradient(90deg, #9a9a9a, #ffffff);
       transition: width 0.25s ease;
     }
+
+    /* === Spotify-Style Pause Song Card (matches reference card) === */
+    .pause-spotify-card {
+      width: min(100%, 242px);
+      margin: 4px auto 14px;
+      padding: 10px 10px 11px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(28, 32, 38, 0.96) 0%, rgba(16, 18, 22, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      text-align: left;
+    }
+    .pause-spotify-cover {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0c0c0c;
+      margin-bottom: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .pause-spotify-cover img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+    .pause-spotify-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pause-spotify-artist {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #b3b3b3;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pause-spotify-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 9px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.01em;
+    }
+    @media (max-height: 700px) {
+      .pause-spotify-card { width: min(100%, 190px); padding: 8px 8px 9px; margin: 2px auto 10px; }
+      .pause-spotify-title { font-size: 14px; }
+      .pause-spotify-artist { font-size: 11.5px; }
+    }
+
+    /* === Fix: Prevent .overlay / .card top clipping on mobile & WebView === */
+    .overlay {
+      align-items: flex-start !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      padding: max(14px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom)) !important;
+    }
+    .card {
+      margin: auto 0 !important;
+      max-height: none !important;
+      overflow-y: visible !important;
+    }
+    @media (max-width: 640px) {
+      .card {
+        padding: 16px 14px 14px !important;
+        border-radius: 20px !important;
+      }
+      .card h1 {
+        font-size: 20px !important;
+        margin-bottom: 4px !important;
+      }
+      .card .subtitle {
+        font-size: 12px !important;
+        margin-bottom: 10px !important;
+      }
+      .bgm-list {
+        max-height: 210px !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        margin-bottom: 10px !important;
+      }
+      .bgm-vol-row {
+        margin-bottom: 10px !important;
+        padding: 6px 10px !important;
+      }
+      .lb-box {
+        margin: 8px 0 10px !important;
+        padding: 8px 10px !important;
+      }
+      .menu-tool-row {
+        margin-bottom: 8px !important;
+      }
+    }
+
+    /* === In-Game Pause Menu (Header + Spotify Card + 3 Buttons) === */
+    .pause-minimal-card {
+      padding: 18px 18px 16px !important;
+      max-width: 348px !important;
+      width: min(92vw, 348px) !important;
+    }
+    .pause-minimal-card .badge {
+      display: inline-flex;
+      margin: 0 auto 8px !important;
+      padding: 4px 12px !important;
+      font-size: 11.5px !important;
+      background: rgba(255, 255, 255, 0.08) !important;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      color: #d4d4d8 !important;
+    }
+    .pause-minimal-card h1 {
+      font-size: 21px !important;
+      line-height: 1.25 !important;
+      margin: 0 0 6px !important;
+      color: #f4f4f5 !important;
+      letter-spacing: 0.01em;
+    }
+    .pause-minimal-card .subtitle {
+      font-size: 12.5px !important;
+      line-height: 1.35 !important;
+      color: #a1a1aa !important;
+      margin: 0 0 13px !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pause-minimal-card .pause-spotify-card {
+      margin: 0 auto 14px !important;
+    }
   </style>
 </head>
 <body>
@@ -1350,8 +1489,8 @@
       </div>
       <div class="hud-group">
         <button id="btnLang" class="pill btn-icon" type="button" title="Switch Language">🌐 EN</button>
-        <button id="btnMenuHud" class="pill btn-icon" type="button" title="菜單 / 音樂 (B)">🎵 菜單</button>
-        <button id="btnPause" class="pill btn-icon" type="button" title="暫停 (P)">⏸ 暫停</button>
+        <button id="btnPause" class="pill btn-icon" type="button" title="暫停與菜單 (P / B)">⏸ 菜單</button>
+        <button id="btnMenuHud" class="pill btn-icon hidden" type="button" style="display:none;" aria-hidden="true">🎵 菜單</button>
         <button id="btnMute" class="pill btn-icon" type="button" title="音效開關 (M)">🔊 音效</button>
       </div>
     </div>
@@ -1439,13 +1578,26 @@
     </div>
 
     <div id="pauseOverlay" class="overlay hidden">
-      <div class="card">
-        <div id="pauseBadge" class="badge">暫停中</div>
-        <h1 id="pauseTitle">先喘口氣</h1>
-        <p id="pauseSubtitle" class="subtitle">紅鳥已經幫你把耳朵先摀住了，準備好再繼續。</p>
+      <div class="card pause-minimal-card">
+        <div id="pauseBadge" class="badge">暫停中・遊戲菜單</div>
+        <h1 id="pauseTitle">先喘口氣我可愛的黑桂</h1>
+        <p id="pauseSubtitle" class="subtitle">怎麼又暫停了啦，廢物！</p>
+        <div class="pause-spotify-card" id="pauseSpotifyCard">
+          <div class="pause-spotify-cover">
+            <img id="pauseSpotifyCoverImg" alt="Now Playing Cover" />
+          </div>
+          <div id="pauseSpotifyTitle" class="pause-spotify-title">原本魔音 BGM</div>
+          <div id="pauseSpotifyArtist" class="pause-spotify-artist">經典內建循環配樂</div>
+          <div class="pause-spotify-brand">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <path d="M12 1.5C6.2 1.5 1.5 6.2 1.5 12S6.2 22.5 12 22.5 22.5 17.8 22.5 12 17.8 1.5 12 1.5zm4.8 15.2a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.33-1.46c4.57-1.04 8.5-.6 11.66 1.34.35.22.46.68.25 1.03zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.99-8.15-2.56-11.97-1.4a.94.94 0 1 1-.55-1.8c4.36-1.32 9.79-.68 13.5 1.6.44.27.58.85.31 1.29zm.13-3.4C14.53 7.73 8.15 7.52 4.46 8.64a1.12 1.12 0 1 1-.65-2.15c4.24-1.29 11.29-1.04 15.74 1.6a1.12 1.12 0 0 1-1.15 1.94z"/>
+            </svg>
+            <span>Spotify</span>
+          </div>
+        </div>
         <button id="btnResume" class="btn-primary" type="button">繼續遊戲</button>
-        <button id="btnMenuFromPause" class="btn-secondary" type="button">回主選單換難度</button>
-        <button id="btnBgmFromPause" class="btn-secondary" type="button">🎵 換背景音樂 (3 首可選)</button>
+        <button id="btnRestartFromPause" class="btn-secondary" type="button">重新開始本局</button>
+        <button id="btnMenuFromPause" class="btn-secondary" type="button">回主畫面選難度</button>
       </div>
     </div>
 
@@ -1606,6 +1758,7 @@
           <button id="btnFullscreenMenu" class="btn-secondary" type="button">⛶ 全螢幕 (F)</button>
         </div>
         <button id="btnCloseMenu" class="btn-primary" type="button">完成並返回</button>
+        <button id="btnRestartFromMenu" class="btn-secondary hidden" type="button">🔄 重新開始本局</button>
         <button id="btnBackHomeFromMenu" class="btn-secondary" type="button">回主畫面選難度</button>
       </div>
     </div>
@@ -1647,9 +1800,19 @@
           hintDash: '移動加速 3 秒 (每 500 分充能)',
           hintTouch: '下方置中搖桿移動',
           btnStart: '開始逃離魔音',
-          pauseBadge: '暫停中',
-          pauseTitle: '先喘口氣',
-          pauseSubtitle: '紅鳥已經幫你把耳朵先摀住了，準備好再繼續。',
+          pauseBadge: '暫停中・遊戲菜單',
+          pauseTitle: '先喘口氣我可愛的黑桂',
+          pauseSubtitle: '怎麼又暫停了啦，廢物！',
+          pauseRoasts: [
+            '怎麼又暫停了啦，廢物！',
+            '手在抖喔？去喝杯水再回來送頭。',
+            '耳膜撐不住就直說，沒人會笑你。',
+            '暫停也不會幫你把分數變高啦。',
+            '紅鳥已經在原地翻白眼等你了。',
+            '你這操作，連音癡聽了都搖頭。',
+            '逃避雖可恥，但你連暫停都很熟練。',
+            '休息夠了沒？該回來被魔音處決了。'
+          ],
           btnResume: '繼續遊戲',
           btnMenu: '回主選單換難度',
           goBadge: '耳膜已陣亡',
@@ -1712,6 +1875,12 @@
           bgmVolLabel: '音樂音量',
           btnCloseMenu: '完成並返回',
           btnBackHome: '回主畫面選難度',
+          menuPausedBadge: '暫停中・遊戲菜單',
+          menuPausedTitle: '先喘口氣 / 換首 BGM',
+          menuPausedSub: '遊戲已暫停，現在就可以直接切換背景音樂或調整音量！',
+          btnResumePlay: '▶ 繼續遊戲',
+          btnRestartRun: '🔄 重新開始本局',
+          pauseMenuHudBtn: '⏸ 菜單',
           bgmSwitchedToast: (name) => `背景音樂已切換：${name}`,
           lbTitle: '🏆 本地 Top 5 戰績',
           lbEmpty: '還沒紀錄，快打一場留名！',
@@ -1757,9 +1926,19 @@
           hintDash: '3s Speed Boost (+500 pts recharge)',
           hintTouch: 'Use bottom-center joystick',
           btnStart: 'Start Game',
-          pauseBadge: 'Paused',
-          pauseTitle: 'Take a Breather',
-          pauseSubtitle: 'The red bird is covering its ears until you get back.',
+          pauseBadge: 'Paused · Game Menu',
+          pauseTitle: 'Take a Breather, Cutie',
+          pauseSubtitle: 'Paused again? Seriously?',
+          pauseRoasts: [
+            'Paused again? Seriously?',
+            'Hands shaking? Grab water and come feed.',
+            'Eardrums dying already? No shame.',
+            'Pausing won’t raise your score.',
+            'The red bird is rolling its eyes.',
+            'Even off-key singers judge that play.',
+            'Running away won’t dodge the notes.',
+            'Break’s over. Back to the noise.'
+          ],
           btnResume: 'Resume',
           btnMenu: 'Main Menu / Difficulty',
           goBadge: 'Eardrums Lost',
@@ -1822,6 +2001,12 @@
           bgmVolLabel: 'BGM Volume',
           btnCloseMenu: 'Done & Back',
           btnBackHome: 'Main Screen / Difficulty',
+          menuPausedBadge: 'Paused • Menu',
+          menuPausedTitle: 'Paused / Switch BGM',
+          menuPausedSub: 'Game paused — switch tracks or adjust volume anytime!',
+          btnResumePlay: '▶ Resume Game',
+          btnRestartRun: '🔄 Restart Round',
+          pauseMenuHudBtn: '⏸ Menu',
           bgmSwitchedToast: (name) => `BGM switched to: ${name}`,
           lbTitle: '🏆 Local Top 5 Runs',
           lbEmpty: 'No records yet — play a round!',
@@ -1938,10 +2123,10 @@
       const menuOverlay = document.getElementById('menuOverlay');
       const btnMenuHud = document.getElementById('btnMenuHud');
       const btnMenuFromStart = document.getElementById('btnMenuFromStart');
-      const btnBgmFromPause = document.getElementById('btnBgmFromPause');
       const btnBgmFromOver = document.getElementById('btnBgmFromOver');
       const btnCloseMenu = document.getElementById('btnCloseMenu');
       const btnBackHomeFromMenu = document.getElementById('btnBackHomeFromMenu');
+      const btnRestartFromMenu = document.getElementById('btnRestartFromMenu');
       const bgmVolSlider = document.getElementById('bgmVolSlider');
       const bgmVolVal = document.getElementById('bgmVolVal');
       const chipFever = document.getElementById('chipFever');
@@ -1954,6 +2139,9 @@
       const btnRestart = document.getElementById('btnRestart');
       const btnMenuFromPause = document.getElementById('btnMenuFromPause');
       const btnMenuFromOver = document.getElementById('btnMenuFromOver');
+      const pauseSpotifyCoverImg = document.getElementById('pauseSpotifyCoverImg');
+      const pauseSpotifyTitle = document.getElementById('pauseSpotifyTitle');
+      const pauseSpotifyArtist = document.getElementById('pauseSpotifyArtist');
       const diffBtns = Array.from(document.querySelectorAll('.diff-btn'));
 
       const goScore = document.getElementById('goScore');
@@ -1994,7 +2182,7 @@
         btnLang.textContent = d.langBtn;
         startLangZh.classList.toggle('active', lang === 'zh');
         startLangEn.classList.toggle('active', lang === 'en');
-        btnPause.textContent = state === 'paused' ? d.resumeHud : d.pause;
+        btnPause.textContent = (state === 'menu' && menuReturnState === 'playing') ? d.resumeHud : d.pauseMenuHudBtn;
         btnMute.textContent = muted ? d.sfxOff : d.sfxOn;
         document.getElementById('startBadge').textContent = d.startBadge;
         document.getElementById('startTitle').textContent = d.startTitle;
@@ -2010,8 +2198,8 @@
         document.getElementById('hintDash').textContent = d.hintDash;
         document.getElementById('hintPulse').textContent = d.hintPulse;
         btnMenuHud.textContent = d.menuHudBtn;
+        syncUnifiedMenuCopy();
         btnMenuFromStart.textContent = d.btnMenuOpen;
-        btnBgmFromPause.textContent = d.btnBgmQuick;
         btnBgmFromOver.textContent = d.btnBgmQuick;
         document.getElementById('menuBadge').textContent = d.menuBadge;
         document.getElementById('menuTitle').textContent = d.menuTitle;
@@ -2043,7 +2231,9 @@
         document.getElementById('pauseTitle').textContent = d.pauseTitle;
         document.getElementById('pauseSubtitle').textContent = d.pauseSubtitle;
         btnResume.textContent = d.btnResume;
-        btnMenuFromPause.textContent = d.btnMenu;
+        btnMenuFromPause.textContent = lang === 'en' ? 'Main Screen / Difficulty' : '回主畫面選難度';
+        const _rfp = document.getElementById('btnRestartFromPause');
+        if (_rfp) _rfp.textContent = lang === 'en' ? 'Restart This Run' : '重新開始本局';
         btnMenuFromOver.textContent = d.btnMenu;
         document.getElementById('goBadge').textContent = d.goBadge;
         document.getElementById('goTitle').textContent = d.goTitle;
@@ -2168,6 +2358,8 @@
           bgmAudio.muted = muted;
           bgmAudio.currentTime = 0;
           songElapsed = 0;
+          isCleared = false;
+          if (typeof updateHUD === 'function') updateHUD();
           if ((wasPlaying || state === 'playing') && !muted && state !== 'menu') {
             bgmAudio.play().catch(() => {});
           }
@@ -2989,10 +3181,34 @@
         });
       }
 
+      let _pauseRoastCount = 0;
+      let _lastPauseRoastIdx = -1;
+      function pickPauseRoast() {
+        const el = document.getElementById('pauseSubtitle');
+        if (!el) return;
+        const d = t();
+        const list = Array.isArray(d.pauseRoasts) && d.pauseRoasts.length ? d.pauseRoasts : [d.pauseSubtitle];
+        let idx = 0;
+        if (_pauseRoastCount === 0) {
+          idx = 0;
+        } else if (list.length > 1) {
+          do {
+            idx = Math.floor(Math.random() * list.length);
+          } while (idx === _lastPauseRoastIdx);
+        }
+        _pauseRoastCount += 1;
+        _lastPauseRoastIdx = idx;
+        el.textContent = list[idx];
+      }
+
       function setState(next) {
         state = next;
         startOverlay.classList.toggle('hidden', next !== 'start');
         pauseOverlay.classList.toggle('hidden', next !== 'paused');
+        if (next === 'paused') {
+          pickPauseRoast();
+          syncPauseSpotifyCard();
+        }
         gameOverOverlay.classList.toggle('hidden', next !== 'gameover');
         menuOverlay.classList.toggle('hidden', next !== 'menu');
         dashWrap.classList.toggle('hidden', next !== 'playing');
@@ -3001,7 +3217,7 @@
 
         joystickZone.classList.toggle('hidden', next !== 'playing');
         if (next !== 'playing') resetJoystick();
-        btnPause.textContent = next === 'paused' ? t().resumeHud : t().pause;
+        btnPause.textContent = (next === 'menu' && menuReturnState === 'playing') ? t().resumeHud : t().pauseMenuHudBtn;
         updateHUD();
       }
 
@@ -3018,6 +3234,24 @@
         rafId = requestAnimationFrame(loop);
       }
 
+      function syncPauseSpotifyCard() {
+        const key = selectedBgmKey || 'original';
+        const item = document.querySelector(`.bgm-item[data-bgm="${key}"]`);
+        const coverImg = document.querySelector(`[data-cover-slot="${key}"] img`);
+        if (pauseSpotifyCoverImg && coverImg) {
+          pauseSpotifyCoverImg.src = coverImg.src;
+          pauseSpotifyCoverImg.style.objectFit = coverImg.style.objectFit || 'cover';
+        }
+        if (pauseSpotifyTitle) {
+          const titleEl = item ? item.querySelector('.bgm-title') : null;
+          pauseSpotifyTitle.textContent = titleEl ? titleEl.textContent : getBgmDisplayName(key);
+        }
+        if (pauseSpotifyArtist) {
+          const subEl = item ? item.querySelector('.bgm-sub') : null;
+          pauseSpotifyArtist.textContent = subEl ? subEl.textContent : '';
+        }
+      }
+
       function renderBgmMenuUI() {
         const d = t();
         document.querySelectorAll('.bgm-item').forEach(item => {
@@ -3030,6 +3264,20 @@
         const pct = Math.round(bgmVolume * 100);
         if (bgmVolSlider) bgmVolSlider.value = String(pct);
         if (bgmVolVal) bgmVolVal.textContent = `${pct}%`;
+        syncPauseSpotifyCard();
+      }
+
+      function syncUnifiedMenuCopy() {
+        const d = t();
+        const isMidGame = menuReturnState === 'playing' || menuReturnState === 'paused';
+        document.getElementById('menuBadge').textContent = isMidGame ? d.menuPausedBadge : d.menuBadge;
+        document.getElementById('menuTitle').textContent = isMidGame ? d.menuPausedTitle : d.menuTitle;
+        document.getElementById('menuSubtitle').textContent = isMidGame ? d.menuPausedSub : d.menuSubtitle;
+        btnCloseMenu.textContent = isMidGame ? d.btnResumePlay : d.btnCloseMenu;
+        if (btnRestartFromMenu) {
+          btnRestartFromMenu.classList.toggle('hidden', !isMidGame);
+          btnRestartFromMenu.textContent = d.btnRestartRun;
+        }
       }
 
       function openMenu() {
@@ -3038,8 +3286,9 @@
           closeMenu();
           return;
         }
-        menuReturnState = state;
+        menuReturnState = state === 'paused' ? 'playing' : state;
         if (state === 'playing') pauseBGM();
+        syncUnifiedMenuCopy();
         renderBgmMenuUI();
         setState('menu');
         renderAllLeaderboards();
@@ -3056,14 +3305,16 @@
       }
 
       function togglePause() {
-
         if (state === 'playing') {
-          setState('paused');
           pauseBGM();
+          if (typeof syncPauseSpotifyCard === 'function') syncPauseSpotifyCard();
+          setState('paused');
         } else if (state === 'paused') {
           setState('playing');
           startBGM();
           lastTime = performance.now();
+        } else if (state === 'menu') {
+          closeMenu();
         }
       }
 
@@ -3905,10 +4156,14 @@
         } else if (e.code === 'KeyQ') {
           ensureAudio();
           triggerCoverEars();
-        } else if (e.code === 'KeyP') {
+        } else if (e.code === 'KeyP' || e.code === 'Escape') {
           togglePause();
         } else if (e.code === 'KeyB') {
-          openMenu();
+          if (state === 'playing' || state === 'paused') {
+            togglePause();
+          } else {
+            openMenu();
+          }
         } else if (e.code === 'KeyF') {
           toggleFullscreen();
         } else if (e.code === 'KeyM') {
@@ -3952,11 +4207,20 @@
       btnResume.addEventListener('click', togglePause);
       btnMenuFromPause.addEventListener('click', () => { pauseBGM(); setState('start'); });
       btnMenuFromOver.addEventListener('click', () => { pauseBGM(); setState('start'); });
-      btnMenuHud.addEventListener('click', openMenu);
+      btnMenuHud.addEventListener('click', () => {
+        ensureAudio();
+        if (state === 'playing' || state === 'paused') {
+          togglePause();
+        } else {
+          openMenu();
+        }
+      });
+      const btnRestartFromPause = document.getElementById('btnRestartFromPause');
+      if (btnRestartFromPause) btnRestartFromPause.addEventListener('click', startGame);
       btnMenuFromStart.addEventListener('click', openMenu);
-      btnBgmFromPause.addEventListener('click', openMenu);
       btnBgmFromOver.addEventListener('click', openMenu);
       btnCloseMenu.addEventListener('click', closeMenu);
+      btnRestartFromMenu.addEventListener('click', startGame);
       btnFullscreenMenu.addEventListener('click', toggleFullscreen);
       btnBackHomeFromMenu.addEventListener('click', () => {
         stopPreviewAudio();
