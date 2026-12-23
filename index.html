@@ -408,10 +408,15 @@
     }
 
     .joystick-zone {
-      position: absolute;
-      bottom: max(18px, calc(env(safe-area-inset-bottom) + 12px));
-      left: 50%;
-      transform: translateX(-50%);
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: auto;
+      right: auto;
+      transform: translate3d(-9999px, -9999px, 0);
+      will-change: transform, opacity;
+      opacity: 0;
+      transition: opacity 0.12s ease-out;
       z-index: 14;
       width: clamp(112px, 30vw, 132px);
       height: clamp(112px, 30vw, 132px);
@@ -422,9 +427,17 @@
       -webkit-backdrop-filter: blur(8px);
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(255, 255, 255, 0.06);
       touch-action: none;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+
+    .joystick-zone.is-active {
+      opacity: 1;
+      transition: opacity 0.05s ease-out;
     }
 
     .joystick-zone.hidden { display: none; }
@@ -437,8 +450,8 @@
       border: 2px solid rgba(255, 255, 255, 0.65);
       box-shadow: 0 4px 16px rgba(255, 69, 88, 0.5);
       pointer-events: none;
-      transform: translate(0px, 0px);
-      transition: transform 0.05s linear;
+      will-change: transform;
+      transform: translate3d(0px, 0px, 0px);
     }
 
     .touch-controls {
@@ -521,7 +534,7 @@
       .card { padding: 20px 16px 18px; border-radius: 20px; }
       .hero-avatar { width: 78px; height: 78px; margin-bottom: 10px; }
       .dash-btn { width: 72px; height: 72px; font-size: 12px; }
-      .joystick-zone { bottom: max(14px, calc(env(safe-area-inset-bottom) + 10px)); }
+      .joystick-zone { width: 108px; height: 108px; }
       .touch-controls { bottom: max(28px, calc(env(safe-area-inset-bottom) + 24px)); right: max(12px, calc(env(safe-area-inset-right) + 8px)); }
       .joystick-knob { width: 46px; height: 46px; }
     }
@@ -755,7 +768,6 @@
       .joystick-zone {
         width: 112px;
         height: 112px;
-        bottom: max(16px, calc(env(safe-area-inset-bottom) + 10px));
       }
       .toast {
         top: calc(max(10px, env(safe-area-inset-top)) + 114px);
@@ -1377,12 +1389,66 @@
     .pause-spotify-brand {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      margin-top: 9px;
-      font-size: 11.5px;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 6px 12px 6px 8px;
+      border-radius: 9px;
+      background: #050505;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      text-decoration: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .pause-spotify-brand:hover,
+    .pause-spotify-brand:focus-visible {
+      background: #0a0a0a;
+      border-color: rgba(30, 215, 96, 0.72);
+      box-shadow: 0 4px 14px rgba(30, 215, 96, 0.22);
+      outline: none;
+    }
+    .pause-spotify-brand:active {
+      transform: scale(0.96);
+    }
+    .pause-spotify-brand.is-disabled {
+      opacity: 0.46;
+      pointer-events: none;
+      cursor: default;
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .pause-spotify-brand.is-disabled .pause-spotify-icon-circle {
+      fill: #666666;
+    }
+    .pause-spotify-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.05;
+      text-align: left;
+    }
+    .pause-spotify-sub {
+      font-size: 8.5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.88);
+      letter-spacing: 0.02em;
+      margin-bottom: 1px;
+    }
+    .pause-spotify-main {
+      font-size: 13.5px;
       font-weight: 800;
       color: #ffffff;
-      letter-spacing: 0.01em;
+      letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: flex-start;
+    }
+    .pause-spotify-reg {
+      font-size: 6px;
+      font-weight: 700;
+      margin-left: 1px;
+      margin-top: 1px;
+      opacity: 0.85;
     }
     @media (max-height: 700px) {
       .pause-spotify-card { width: min(100%, 190px); padding: 8px 8px 9px; margin: 2px auto 10px; }
@@ -1465,10 +1531,961 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    /* === Move Fullscreen Button to Top-Left of Game Menu Card === */
+    #menuOverlay .card {
+      position: relative;
+    }
+    .menu-fs-top-btn {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .menu-fs-top-btn:hover,
+    .menu-fs-top-btn:focus-visible {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.45);
+      outline: none;
+    }
+    .menu-fs-top-btn:active {
+      transform: scale(0.95);
+    }
+    @media (max-width: 380px) {
+      .menu-fs-top-btn {
+        top: 12px;
+        left: 12px;
+        padding: 4px 8px;
+        font-size: 10.5px;
+      }
+    }
     .pause-minimal-card .pause-spotify-card {
       margin: 0 auto 14px !important;
     }
   </style>
+
+  <script data-mobile-perf-turbo="embedded">
+/*!
+ * mobile-perf-turbo.js — Non-Invasive Mobile HTML5 Game Runtime Turbo Injector
+ * Target: Zero-Modification / Zero-Downgrade / Native High-Refresh VSync (60/90/120/144/165Hz)
+ *
+ * Designed for HTML5 Canvas 2D mobile games (iOS Safari / WKWebView & Android Chrome / WebView)
+ * Inject BEFORE the game's <script> runs (atDocumentStart / onPageStarted / Wrapper / DevTools).
+ */
+(function (global) {
+  'use strict';
+
+  if (global.__MOBILE_PERF_TURBO__) {
+    return;
+  }
+
+  // ---------------------------------------------------------------------------
+  // 0. Configuration (Max Output — Zero Throttling, Zero Resolution Downscale)
+  // ---------------------------------------------------------------------------
+  const CONFIG = {
+    // Enable desynchronized low-latency direct canvas rendering (Android Chromium / WebView)
+    enableDesynchronized: true,
+    // Force alpha: false on opaque full-screen game canvases to skip compositor alpha blending
+    forceOpaqueAlpha: false,
+    // Canvas element IDs known to be full-screen opaque (auto-detects full-viewport canvas too)
+    opaqueCanvasIds: new Set(['gameCanvas']),
+    // LRU limits for Offscreen Glow / Text Cache (protects mobile WebView from OOM / Jetsam)
+    maxTextCacheEntries: 220,
+    maxCacheBytes: 48 * 1024 * 1024, // 48 MB soft cap
+    // Bridge short setInterval/setTimeout timers (<= 20ms) onto native rAF VSync pipeline
+    bridgeShortTimersToRAF: true,
+    // Fixed timestep reference & max delta clamp (prevents physics teleport after backgrounding)
+    maxFrameDeltaMs: 100,
+    // Refresh-rate detection sampling window
+    frameRingSize: 240,
+    // Standard display refresh tiers for snapping noisyLTPO readings
+    refreshTiers: [60, 75, 90, 120, 144, 165, 240],
+    // Show mobile-friendly collapsible telemetry HUD
+    hudEnabled: true,
+    hudStartExpanded: false,
+    // HUD refresh cadence (ms) — updates DOM outside the hot rAF rendering path
+    hudUpdateIntervalMs: 250
+  };
+
+  // Detect platform characteristics
+  const UA = (global.navigator && global.navigator.userAgent) || '';
+  const IS_IOS = /iP(hone|ad|od)/.test(UA) || (/Macintosh/.test(UA) && 'ontouchend' in global);
+  const IS_ANDROID = /Android/i.test(UA);
+  const IS_WEBKIT_WEBVIEW = IS_IOS && !/Safari/i.test(UA);
+  const HAS_OFFSCREEN = typeof global.OffscreenCanvas !== 'undefined';
+
+  // ---------------------------------------------------------------------------
+  // 1. Pre-Allocated Zero-GC Telemetry Buffers
+  // ---------------------------------------------------------------------------
+  const RING_SIZE = CONFIG.frameRingSize;
+  const frameTimes = new Float32Array(RING_SIZE);
+  const sortScratch = new Float32Array(RING_SIZE);
+  let frameHead = 0;
+  let frameCount = 0;
+  let lastRafTs = 0;
+  let fpsAccumFrames = 0;
+  let fpsAccumTime = 0;
+  let currentFPS = 0;
+  let currentFrameMs = 0;
+  let detectedHz = 60;
+  let targetBudgetMs = 16.67;
+  let onePercentLowFPS = 0;
+  let droppedFrames = 0;
+  let gcStallCount = 0;
+
+  // State diffing & offscreen cache telemetry
+  let stateHits = 0;
+  let stateMisses = 0;
+  let cacheHits = 0;
+  let cacheMisses = 0;
+  let totalCacheBytes = 0;
+
+  // Helper: insertion sort on pre-allocated Float32Array (Zero-GC, fast for N<=240)
+  function sortFloat32Asc(arr, len) {
+    for (let i = 1; i < len; i++) {
+      const key = arr[i];
+      let j = i - 1;
+      while (j >= 0 && arr[j] > key) {
+        arr[j + 1] = arr[j];
+        j--;
+      }
+      arr[j + 1] = key;
+    }
+  }
+
+  function updateDisplayHzAndMetrics() {
+    if (frameCount < 16) return;
+    const len = frameCount;
+    for (let i = 0; i < len; i++) {
+      sortScratch[i] = frameTimes[i];
+    }
+    sortFloat32Asc(sortScratch, len);
+
+    // Median frame time (immune to single GC spike outliers)
+    const medianMs = sortScratch[len >> 1];
+    if (medianMs > 1 && medianMs < 50) {
+      const rawHz = 1000 / medianMs;
+      let snapped = Math.round(rawHz);
+      for (let i = 0; i < CONFIG.refreshTiers.length; i++) {
+        const tier = CONFIG.refreshTiers[i];
+        if (Math.abs(rawHz - tier) <= tier * 0.09) {
+          snapped = tier;
+          break;
+        }
+      }
+      detectedHz = snapped;
+      targetBudgetMs = 1000 / detectedHz;
+    }
+
+    // 1% Low FPS: average of slowest ~1% frames (at least 2 frames)
+    const slowCount = Math.max(2, Math.floor(len * 0.02));
+    let slowSum = 0;
+    for (let i = len - slowCount; i < len; i++) {
+      slowSum += sortScratch[i];
+    }
+    const avgSlowMs = slowSum / slowCount;
+    onePercentLowFPS = avgSlowMs > 0 ? Math.min(detectedHz, 1000 / avgSlowMs) : 0;
+  }
+
+  // ---------------------------------------------------------------------------
+  // 2. GPU Compositor Layer Isolation & Touch Latency CSS
+  // ---------------------------------------------------------------------------
+  function injectCompositorCSS() {
+    if (document.getElementById('mpt-compositor-css')) return;
+    const style = document.createElement('style');
+    style.id = 'mpt-compositor-css';
+    style.textContent = [
+      'html, body {',
+      '  overscroll-behavior: none !important;',
+      '  -webkit-touch-callout: none !important;',
+      '}',
+      'canvas {',
+      '  will-change: transform !important;',
+      '  transform: translate3d(0, 0, 0) !important;',
+      '  backface-visibility: hidden !important;',
+      '  -webkit-backface-visibility: hidden !important;',
+      '  contain: strict !important;',
+      '  touch-action: none !important;',
+      '}',
+      /* Telemetry HUD — compact, monochrome-matched, never blocks joystick/skill buttons */
+      '#mpt-hud {',
+      '  position: fixed;',
+      '  left: max(8px, env(safe-area-inset-left));',
+      '  bottom: max(10px, env(safe-area-inset-bottom));',
+      '  z-index: 2147483640;',
+      '  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;',
+      '  font-size: 10.5px;',
+      '  line-height: 1.35;',
+      '  color: #f4f4f5;',
+      '  background: rgba(10, 10, 14, 0.82);',
+      '  border: 1px solid rgba(255, 255, 255, 0.22);',
+      '  border-radius: 10px;',
+      '  padding: 5px 8px;',
+      '  pointer-events: auto;',
+      '  user-select: none;',
+      '  -webkit-user-select: none;',
+      '  touch-action: manipulation;',
+      '  transform: translate3d(0, 0, 0);',
+      '  will-change: transform;',
+      '  min-width: 104px;',
+      '}',
+      '#mpt-hud .mpt-row { display: flex; justify-content: space-between; gap: 8px; }',
+      '#mpt-hud .mpt-k { color: #a1a1aa; }',
+      '#mpt-hud .mpt-v { font-weight: 700; font-variant-numeric: tabular-nums; }',
+      '#mpt-hud .mpt-ok { color: #4dff9e; }',
+      '#mpt-hud .mpt-warn { color: #ffcf4a; }',
+      '#mpt-hud .mpt-bad { color: #ff4f64; }',
+      '#mpt-hud .mpt-details { margin-top: 4px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.14); }',
+      '#mpt-hud.collapsed .mpt-details { display: none; }',
+      '#mpt-hud .mpt-badge {',
+      '  margin-top: 3px;',
+      '  padding: 2px 4px;',
+      '  border-radius: 4px;',
+      '  background: rgba(255, 207, 74, 0.16);',
+      '  color: #ffcf4a;',
+      '  font-size: 9.5px;',
+      '  display: none;',
+      '}',
+      '#mpt-hud .mpt-badge.show { display: block; }'
+    ].join('\n');
+
+    const root = document.head || document.documentElement;
+    if (root) root.appendChild(style);
+  }
+
+  // ---------------------------------------------------------------------------
+  // 3. Byte-Aware LRU Cache (OffscreenCanvas / Hidden Canvas Fallback)
+  // ---------------------------------------------------------------------------
+  class ByteAwareLRU {
+    constructor(maxEntries, maxBytes) {
+      this.maxEntries = maxEntries;
+      this.maxBytes = maxBytes;
+      this.map = new Map();
+    }
+
+    get(key) {
+      const entry = this.map.get(key);
+      if (!entry) return undefined;
+      // Refresh LRU order (delete + re-insert)
+      this.map.delete(key);
+      this.map.set(key, entry);
+      return entry;
+    }
+
+    set(key, entry) {
+      if (this.map.has(key)) {
+        const old = this.map.get(key);
+        totalCacheBytes -= old.bytes;
+        this.map.delete(key);
+      }
+      this.map.set(key, entry);
+      totalCacheBytes += entry.bytes;
+
+      // Evict oldest entries while over limits
+      while (
+        this.map.size > this.maxEntries ||
+        totalCacheBytes > this.maxCacheBytesSafe()
+      ) {
+        const firstKey = this.map.keys().next().value;
+        if (firstKey === undefined) break;
+        const evicted = this.map.get(firstKey);
+        totalCacheBytes -= evicted.bytes;
+        // Help mobile browsers release backing GPU textures promptly
+        if (evicted.surface) {
+          evicted.surface.width = 0;
+          evicted.surface.height = 0;
+        }
+        this.map.delete(firstKey);
+      }
+    }
+
+    maxCacheBytesSafe() {
+      return this.maxBytes;
+    }
+
+    clear() {
+      for (const entry of this.map.values()) {
+        if (entry.surface) {
+          entry.surface.width = 0;
+          entry.surface.height = 0;
+        }
+      }
+      totalCacheBytes = 0;
+      this.map.clear();
+    }
+  }
+
+  const textCache = new ByteAwareLRU(CONFIG.maxTextCacheEntries, CONFIG.maxCacheBytes);
+
+  function createOffscreenSurface(w, h) {
+    const rw = Math.max(1, Math.ceil(w));
+    const rh = Math.max(1, Math.ceil(h));
+    if (HAS_OFFSCREEN) {
+      try {
+        return new OffscreenCanvas(rw, rh);
+      } catch (_) {
+        // Fallback below
+      }
+    }
+    const c = document.createElement('canvas');
+    c.width = rw;
+    c.height = rh;
+    return c;
+  }
+
+  // ---------------------------------------------------------------------------
+  // 4. CanvasRenderingContext2D State Diffing Proxy + Offscreen Glow/Text Cache
+  // ---------------------------------------------------------------------------
+  const TRACKED_PROPS = [
+    'fillStyle',
+    'strokeStyle',
+    'globalAlpha',
+    'globalCompositeOperation',
+    'font',
+    'lineWidth',
+    'lineCap',
+    'lineJoin',
+    'miterLimit',
+    'textAlign',
+    'textBaseline',
+    'shadowBlur',
+    'shadowColor',
+    'shadowOffsetX',
+    'shadowOffsetY'
+  ];
+
+  // Snapshot pool to avoid allocating plain objects on every ctx.save()
+  const MAX_STACK_DEPTH = 64;
+  function createEmptySnapshot() {
+    return {
+      fillStyle: '#000000',
+      strokeStyle: '#000000',
+      globalAlpha: 1,
+      globalCompositeOperation: 'source-over',
+      font: '10px sans-serif',
+      lineWidth: 1,
+      lineCap: 'butt',
+      lineJoin: 'miter',
+      miterLimit: 10,
+      textAlign: 'start',
+      textBaseline: 'alphabetic',
+      shadowBlur: 0,
+      shadowColor: 'rgba(0, 0, 0, 0)',
+      shadowOffsetX: 0,
+      shadowOffsetY: 0
+    };
+  }
+
+  function copyState(dst, src) {
+    dst.fillStyle = src.fillStyle;
+    dst.strokeStyle = src.strokeStyle;
+    dst.globalAlpha = src.globalAlpha;
+    dst.globalCompositeOperation = src.globalCompositeOperation;
+    dst.font = src.font;
+    dst.lineWidth = src.lineWidth;
+    dst.lineCap = src.lineCap;
+    dst.lineJoin = src.lineJoin;
+    dst.miterLimit = src.miterLimit;
+    dst.textAlign = src.textAlign;
+    dst.textBaseline = src.textBaseline;
+    dst.shadowBlur = src.shadowBlur;
+    dst.shadowColor = src.shadowColor;
+    dst.shadowOffsetX = src.shadowOffsetX;
+    dst.shadowOffsetY = src.shadowOffsetY;
+  }
+
+  function estimateFontPx(fontStr) {
+    if (typeof fontStr !== 'string') return 16;
+    const m = fontStr.match(/(\d+(?:\.\d+)?)px/);
+    return m ? parseFloat(m[1]) : 16;
+  }
+
+  function installContextProxy(ctx) {
+    if (ctx.__mptProxied) return ctx;
+    Object.defineProperty(ctx, '__mptProxied', { value: true, enumerable: false });
+
+    const proto = global.CanvasRenderingContext2D && global.CanvasRenderingContext2D.prototype;
+    if (!proto) return ctx;
+
+    const current = createEmptySnapshot();
+    const stackPool = new Array(MAX_STACK_DEPTH);
+    for (let i = 0; i < MAX_STACK_DEPTH; i++) {
+      stackPool[i] = createEmptySnapshot();
+    }
+    let stackTop = 0;
+
+    // Seed initial state from live context
+    for (let i = 0; i < TRACKED_PROPS.length; i++) {
+      const p = TRACKED_PROPS[i];
+      try {
+        current[p] = ctx[p];
+      } catch (_) {}
+    }
+
+    // Install State Diffing getter/setter descriptors directly on the context instance
+    for (let i = 0; i < TRACKED_PROPS.length; i++) {
+      const prop = TRACKED_PROPS[i];
+      const desc = Object.getOwnPropertyDescriptor(proto, prop);
+      if (!desc || !desc.set || !desc.get) continue;
+
+      const nativeGet = desc.get;
+      const nativeSet = desc.set;
+
+      Object.defineProperty(ctx, prop, {
+        configurable: true,
+        enumerable: true,
+        get() {
+          return current[prop];
+        },
+        set(val) {
+          // Only skip primitive strict equality (gradients/patterns always pass if object ref differs)
+          if (current[prop] === val) {
+            stateHits++;
+            return;
+          }
+          stateMisses++;
+          nativeSet.call(ctx, val);
+          current[prop] = val;
+        }
+      });
+    }
+
+    // Sync shadow stack on save() / restore() with Zero Allocation
+    const nativeSave = proto.save;
+    const nativeRestore = proto.restore;
+
+    ctx.save = function mptSave() {
+      if (stackTop < MAX_STACK_DEPTH) {
+        copyState(stackPool[stackTop], current);
+        stackTop++;
+      }
+      return nativeSave.call(ctx);
+    };
+
+    ctx.restore = function mptRestore() {
+      const res = nativeRestore.call(ctx);
+      if (stackTop > 0) {
+        stackTop--;
+        copyState(current, stackPool[stackTop]);
+      } else {
+        for (let i = 0; i < TRACKED_PROPS.length; i++) {
+          const p = TRACKED_PROPS[i];
+          try {
+            current[p] = Object.getOwnPropertyDescriptor(proto, p).get.call(ctx);
+          } catch (_) {}
+        }
+      }
+      return res;
+    };
+
+    // Cached shadowBlur / text rasterization helper (100% full DPR & blur quality)
+    const nativeFillText = proto.fillText;
+    const nativeStrokeText = proto.strokeText;
+    const nativeDrawImage = proto.drawImage;
+    const shadowBlurDesc = Object.getOwnPropertyDescriptor(proto, 'shadowBlur');
+    const nativeSetShadowBlur = shadowBlurDesc && shadowBlurDesc.set;
+    const shadowColorDesc = Object.getOwnPropertyDescriptor(proto, 'shadowColor');
+    const nativeSetShadowColor = shadowColorDesc && shadowColorDesc.set;
+    const shadowOXDesc = Object.getOwnPropertyDescriptor(proto, 'shadowOffsetX');
+    const nativeSetShadowOX = shadowOXDesc && shadowOXDesc.set;
+    const shadowOYDesc = Object.getOwnPropertyDescriptor(proto, 'shadowOffsetY');
+    const nativeSetShadowOY = shadowOYDesc && shadowOYDesc.set;
+
+    function getDprScale() {
+      // Preserve native high-density Retina resolution (2x/3x/etc.)
+      return Math.max(1, global.devicePixelRatio || 1);
+    }
+
+    function drawTextCached(mode, text, x, y, maxWidth) {
+      // Bypass cache if maxWidth scaling is specified or fill/stroke is a dynamic CanvasGradient/Pattern object
+      const styleVal = mode === 'fill' ? current.fillStyle : current.strokeStyle;
+      if (
+        maxWidth !== undefined ||
+        typeof styleVal !== 'string' ||
+        text === null ||
+        text === undefined
+      ) {
+        return mode === 'fill'
+          ? nativeFillText.call(ctx, text, x, y, maxWidth)
+          : nativeStrokeText.call(ctx, text, x, y, maxWidth);
+      }
+
+      const str = String(text);
+      const hasShadow = current.shadowBlur > 0;
+
+      // Only cache text that either has expensive shadowBlur OR is short/high-frequency symbol/HUD text
+      if (!hasShadow && str.length > 18) {
+        return mode === 'fill'
+          ? nativeFillText.call(ctx, str, x, y)
+          : nativeStrokeText.call(ctx, str, x, y);
+      }
+
+      const dpr = getDprScale();
+      const sBlur = hasShadow ? current.shadowBlur : 0;
+      const sColor = hasShadow ? current.shadowColor : '';
+      const sOX = hasShadow ? current.shadowOffsetX : 0;
+      const sOY = hasShadow ? current.shadowOffsetY : 0;
+      const lw = mode === 'stroke' ? current.lineWidth : 0;
+
+      const key =
+        mode +
+        '|' +
+        dpr +
+        '|' +
+        current.font +
+        '|' +
+        styleVal +
+        '|' +
+        lw +
+        '|' +
+        sBlur +
+        '|' +
+        sColor +
+        '|' +
+        sOX +
+        '|' +
+        sOY +
+        '|' +
+        str;
+
+      let entry = textCache.get(key);
+      if (entry) {
+        cacheHits++;
+      } else {
+        cacheMisses++;
+        const fontSize = estimateFontPx(current.font);
+        const pad = Math.ceil(sBlur * 2.4 + Math.max(Math.abs(sOX), Math.abs(sOY)) + lw + fontSize * 0.45);
+        // Measure text using native context (without shadow)
+        const measured = ctx.measureText(str);
+        const textW = Math.max(4, Math.ceil(measured.width || str.length * fontSize * 0.7));
+        const textH = Math.max(4, Math.ceil(fontSize * 1.45));
+        const logicalW = textW + pad * 2;
+        const logicalH = textH + pad * 2;
+
+        // Protect against giant single strings
+        if (logicalW * logicalH * dpr * dpr > 2 * 1024 * 1024) {
+          return mode === 'fill'
+            ? nativeFillText.call(ctx, str, x, y)
+            : nativeStrokeText.call(ctx, str, x, y);
+        }
+
+        const surf = createOffscreenSurface(logicalW * dpr, logicalH * dpr);
+        const sctx = surf.getContext('2d');
+        if (!sctx) {
+          return mode === 'fill'
+            ? nativeFillText.call(ctx, str, x, y)
+            : nativeStrokeText.call(ctx, str, x, y);
+        }
+
+        sctx.scale(dpr, dpr);
+        sctx.font = current.font;
+        sctx.textAlign = 'left';
+        sctx.textBaseline = 'middle';
+        if (hasShadow) {
+          sctx.shadowBlur = sBlur;
+          sctx.shadowColor = sColor;
+          sctx.shadowOffsetX = sOX;
+          sctx.shadowOffsetY = sOY;
+        }
+        const drawX = pad;
+        const drawY = logicalH * 0.5;
+        if (mode === 'fill') {
+          sctx.fillStyle = styleVal;
+          sctx.fillText(str, drawX, drawY);
+        } else {
+          sctx.strokeStyle = styleVal;
+          sctx.lineWidth = lw;
+          sctx.lineCap = current.lineCap;
+          sctx.lineJoin = current.lineJoin;
+          sctx.strokeText(str, drawX, drawY);
+        }
+
+        entry = {
+          surface: surf,
+          logicalW,
+          logicalH,
+          textW,
+          pad,
+          bytes: Math.ceil(logicalW * dpr) * Math.ceil(logicalH * dpr) * 4
+        };
+        textCache.set(key, entry);
+      }
+
+      // Compute aligned destination coordinates matching ctx.textAlign / textBaseline
+      let dx = x - entry.pad;
+      const align = current.textAlign;
+      if (align === 'center') {
+        dx = x - entry.textW * 0.5 - entry.pad;
+      } else if (align === 'right' || align === 'end') {
+        dx = x - entry.textW - entry.pad;
+      }
+
+      let dy = y - entry.logicalH * 0.5;
+      const base = current.textBaseline;
+      if (base === 'top' || base === 'hanging') {
+        dy = y - entry.pad;
+      } else if (base === 'bottom' || base === 'ideographic') {
+        dy = y - entry.logicalH + entry.pad;
+      }
+
+      // Fast blit with shadow temporarily suppressed on the live context
+      if (hasShadow && nativeSetShadowBlur) {
+        nativeSetShadowBlur.call(ctx, 0);
+        nativeSetShadowColor.call(ctx, 'rgba(0, 0, 0, 0)');
+        nativeSetShadowOX.call(ctx, 0);
+        nativeSetShadowOY.call(ctx, 0);
+      }
+
+      nativeDrawImage.call(ctx, entry.surface, dx, dy, entry.logicalW, entry.logicalH);
+
+      if (hasShadow && nativeSetShadowBlur) {
+        nativeSetShadowBlur.call(ctx, sBlur);
+        nativeSetShadowColor.call(ctx, sColor);
+        nativeSetShadowOX.call(ctx, sOX);
+        nativeSetShadowOY.call(ctx, sOY);
+      }
+    }
+
+    ctx.fillText = function mptFillText(text, x, y, maxWidth) {
+      return drawTextCached('fill', text, x, y, maxWidth);
+    };
+
+    ctx.strokeText = function mptStrokeText(text, x, y, maxWidth) {
+      return drawTextCached('stroke', text, x, y, maxWidth);
+    };
+
+    return ctx;
+  }
+
+  // ---------------------------------------------------------------------------
+  // 5. Hook HTMLCanvasElement.prototype.getContext (alpha: false + desynchronized)
+  // ---------------------------------------------------------------------------
+  const nativeGetContext = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function mptGetContext(type, attributes) {
+    if (type === '2d') {
+      const isMainOpaque =
+        CONFIG.forceOpaqueAlpha &&
+        (CONFIG.opaqueCanvasIds.has(this.id) ||
+          (this.clientWidth >= global.innerWidth * 0.9 &&
+            this.clientHeight >= global.innerHeight * 0.9));
+
+      const opts = Object.assign({}, attributes || {});
+      if (isMainOpaque && opts.alpha === undefined) {
+        opts.alpha = false;
+      }
+      if (CONFIG.enableDesynchronized && opts.desynchronized === undefined) {
+        opts.desynchronized = true;
+      }
+
+      let ctx = null;
+      try {
+        ctx = nativeGetContext.call(this, type, opts);
+      } catch (_) {
+        ctx = null;
+      }
+      // Safe fallback if desynchronized is rejected on iOS Safari / older WebView
+      if (!ctx) {
+        delete opts.desynchronized;
+        ctx = nativeGetContext.call(this, type, opts);
+      }
+      if (ctx) {
+        return installContextProxy(ctx);
+      }
+      return ctx;
+    }
+
+    // For WebGL / WebGL2, pass through with high-performance powerPreference
+    if (type === 'webgl' || type === 'webgl2') {
+      const opts = Object.assign({ powerPreference: 'high-performance' }, attributes || {});
+      return nativeGetContext.call(this, type, opts);
+    }
+
+    return nativeGetContext.call(this, type, attributes);
+  };
+
+  // ---------------------------------------------------------------------------
+  // 6. High-Refresh VSync Loop Bridge & Zero-GC Touch Coalescing
+  // ---------------------------------------------------------------------------
+  const nativeRAF = global.requestAnimationFrame.bind(global);
+  const nativeCancelRAF = global.cancelAnimationFrame.bind(global);
+  const nativeSetInterval = global.setInterval.bind(global);
+  const nativeClearInterval = global.clearInterval.bind(global);
+
+  // Coalesced input ring buffer (Zero-Allocation)
+  const INPUT_POOL_SIZE = 32;
+  const inputPool = new Array(INPUT_POOL_SIZE);
+  for (let i = 0; i < INPUT_POOL_SIZE; i++) {
+    inputPool[i] = { x: 0, y: 0, id: 0, ts: 0, type: '' };
+  }
+  let inputCount = 0;
+
+  function recordPointerSample(ev) {
+    if (typeof ev.getCoalescedEvents === 'function') {
+      const coalesced = ev.getCoalescedEvents();
+      const len = coalesced.length;
+      for (let i = 0; i < len && inputCount < INPUT_POOL_SIZE; i++) {
+        const c = coalesced[i];
+        const slot = inputPool[inputCount++];
+        slot.x = c.clientX;
+        slot.y = c.clientY;
+        slot.id = c.pointerId || 0;
+        slot.ts = c.timeStamp || performance.now();
+        slot.type = ev.type;
+      }
+    } else if (inputCount < INPUT_POOL_SIZE) {
+      const slot = inputPool[inputCount++];
+      slot.x = ev.clientX || 0;
+      slot.y = ev.clientY || 0;
+      slot.id = ev.pointerId || 0;
+      slot.ts = ev.timeStamp || performance.now();
+      slot.type = ev.type;
+    }
+  }
+
+  // Expose read-only coalesced snapshot hook for wrappers/debuggers
+  global.addEventListener('pointermove', recordPointerSample, { passive: true, capture: true });
+
+  // Track frame timing inside requestAnimationFrame wrapper
+  const bridgedTimers = new Map();
+  let nextSyntheticTimerId = 900000;
+
+  global.requestAnimationFrame = function mptRAF(callback) {
+    if (typeof callback !== 'function') return nativeRAF(callback);
+    return nativeRAF(function mptFrame(ts) {
+      if (lastRafTs > 0) {
+        const rawDt = ts - lastRafTs;
+        // Guard against background-resume jumps
+        const dt = rawDt > CONFIG.maxFrameDeltaMs ? targetBudgetMs : rawDt;
+        currentFrameMs = dt;
+
+        frameTimes[frameHead] = dt;
+        frameHead = (frameHead + 1) % RING_SIZE;
+        if (frameCount < RING_SIZE) frameCount++;
+
+        fpsAccumTime += rawDt;
+        fpsAccumFrames++;
+        if (fpsAccumTime >= 250) {
+          currentFPS = (fpsAccumFrames * 1000) / fpsAccumTime;
+          fpsAccumTime = 0;
+          fpsAccumFrames = 0;
+          updateDisplayHzAndMetrics();
+        }
+
+        // Detect frame budget overruns & GC stalls
+        if (frameCount >= 20) {
+          if (rawDt > targetBudgetMs * 1.35 && rawDt < CONFIG.maxFrameDeltaMs) {
+            droppedFrames++;
+          }
+          if (rawDt > targetBudgetMs * 2.8 && rawDt < 500) {
+            gcStallCount++;
+          }
+        }
+      }
+      lastRafTs = ts;
+
+      // Flush coalesced pointer batch index for this frame
+      inputCount = 0;
+      return callback(ts);
+    });
+  };
+
+  // Bridge short setInterval loops (<= 20ms) onto native VSync rAF
+  if (CONFIG.bridgeShortTimersToRAF) {
+    global.setInterval = function mptSetInterval(fn, delay, ...args) {
+      if (typeof fn === 'function' && delay !== undefined && delay <= 20) {
+        const id = nextSyntheticTimerId++;
+        const state = { active: true, rafId: 0 };
+        const tick = () => {
+          if (!state.active) return;
+          state.rafId = global.requestAnimationFrame(tick);
+          fn.apply(global, args);
+        };
+        state.rafId = global.requestAnimationFrame(tick);
+        bridgedTimers.set(id, state);
+        return id;
+      }
+      return nativeSetInterval(fn, delay, ...args);
+    };
+
+    global.clearInterval = function mptClearInterval(id) {
+      const state = bridgedTimers.get(id);
+      if (state) {
+        state.active = false;
+        nativeCancelRAF(state.rafId);
+        bridgedTimers.delete(id);
+        return;
+      }
+      return nativeClearInterval(id);
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // 7. Mobile Audio Pre-Warm Helper (Eliminates First-Hitch on Boss / SFX)
+  // ---------------------------------------------------------------------------
+  let warmedUp = false;
+  function warmUpOnGesture() {
+    if (warmedUp) return;
+    warmedUp = true;
+    try {
+      // Pre-warm OffscreenCanvas backing store
+      const c = createOffscreenSurface(64, 64);
+      const g = c.getContext('2d');
+      if (g) {
+        g.shadowBlur = 8;
+        g.shadowColor = '#ffffff';
+        g.fillText('♪', 20, 20);
+      }
+    } catch (_) {}
+  }
+  global.addEventListener('pointerdown', warmUpOnGesture, { once: true, passive: true, capture: true });
+  global.addEventListener('touchstart', warmUpOnGesture, { once: true, passive: true, capture: true });
+
+  // ---------------------------------------------------------------------------
+  // 8. Mobile Telemetry HUD (Collapsible, Non-Blocking)
+  // ---------------------------------------------------------------------------
+  let hudEl = null;
+  let hudTimerId = 0;
+
+  function buildHUD() {
+    if (!CONFIG.hudEnabled || hudEl || !document.body) return;
+    hudEl = document.createElement('div');
+    hudEl.id = 'mpt-hud';
+    if (!CONFIG.hudStartExpanded) hudEl.classList.add('collapsed');
+    hudEl.innerHTML = [
+      '<div class="mpt-row"><span class="mpt-k">FPS</span><span id="mpt-fps" class="mpt-v mpt-ok">--</span></div>',
+      '<div class="mpt-row"><span class="mpt-k">FT</span><span id="mpt-ft" class="mpt-v">-- ms</span></div>',
+      '<div class="mpt-details">',
+      '  <div class="mpt-row"><span class="mpt-k">Budget</span><span id="mpt-budget" class="mpt-v">--</span></div>',
+      '  <div class="mpt-row"><span class="mpt-k">1% Low</span><span id="mpt-low" class="mpt-v">--</span></div>',
+      '  <div class="mpt-row"><span class="mpt-k">State Hit</span><span id="mpt-shit" class="mpt-v">--%</span></div>',
+      '  <div class="mpt-row"><span class="mpt-k">Cache Hit</span><span id="mpt-chit" class="mpt-v">--%</span></div>',
+      '  <div class="mpt-row"><span class="mpt-k">LRU Mem</span><span id="mpt-mem" class="mpt-v">0.0 MB</span></div>',
+      '  <div class="mpt-row"><span class="mpt-k">Drop / GC</span><span id="mpt-drop" class="mpt-v">0 / 0</span></div>',
+      '  <div id="mpt-ios-warn" class="mpt-badge">iOS 60Hz 鎖幀偵測：請檢查低電量模式或 Safari 旗標</div>',
+      '</div>'
+    ].join('');
+
+    hudEl.addEventListener(
+      'click',
+      (e) => {
+        e.stopPropagation();
+        hudEl.classList.toggle('collapsed');
+      },
+      { passive: false }
+    );
+
+    document.body.appendChild(hudEl);
+
+    const elFps = hudEl.querySelector('#mpt-fps');
+    const elFt = hudEl.querySelector('#mpt-ft');
+    const elBudget = hudEl.querySelector('#mpt-budget');
+    const elLow = hudEl.querySelector('#mpt-low');
+    const elShit = hudEl.querySelector('#mpt-shit');
+    const elChit = hudEl.querySelector('#mpt-chit');
+    const elMem = hudEl.querySelector('#mpt-mem');
+    const elDrop = hudEl.querySelector('#mpt-drop');
+    const elIosWarn = hudEl.querySelector('#mpt-ios-warn');
+
+    hudTimerId = nativeSetInterval(() => {
+      if (!hudEl) return;
+      const fpsVal = Math.round(currentFPS);
+      elFps.textContent = fpsVal + ' / ' + detectedHz + 'Hz';
+      const ok = currentFrameMs <= targetBudgetMs * 1.08;
+      const warn = currentFrameMs <= targetBudgetMs * 1.35;
+      elFps.className = 'mpt-v ' + (ok ? 'mpt-ok' : warn ? 'mpt-warn' : 'mpt-bad');
+
+      elFt.textContent = currentFrameMs.toFixed(2) + ' ms';
+      elFt.className = 'mpt-v ' + (ok ? 'mpt-ok' : warn ? 'mpt-warn' : 'mpt-bad');
+
+      if (!hudEl.classList.contains('collapsed')) {
+        elBudget.textContent = '≤' + targetBudgetMs.toFixed(2) + 'ms ' + (ok ? 'OK' : 'OVER');
+        elBudget.className = 'mpt-v ' + (ok ? 'mpt-ok' : 'mpt-bad');
+        elLow.textContent = Math.round(onePercentLowFPS) + ' FPS';
+
+        const sTotal = stateHits + stateMisses;
+        elShit.textContent = sTotal ? ((stateHits / sTotal) * 100).toFixed(1) + '%' : '--%';
+
+        const cTotal = cacheHits + cacheMisses;
+        elChit.textContent = cTotal ? ((cacheHits / cTotal) * 100).toFixed(1) + '%' : '--%';
+
+        elMem.textContent = (totalCacheBytes / (1024 * 1024)).toFixed(1) + ' MB';
+        elDrop.textContent = droppedFrames + ' / ' + gcStallCount;
+        elDrop.className = 'mpt-v ' + (gcStallCount > 0 ? 'mpt-warn' : 'mpt-ok');
+
+        // Flag iOS ProMotion devices clamped to 60Hz (heuristic)
+        if (IS_IOS && detectedHz <= 62 && frameCount >= 60) {
+          elIosWarn.classList.add('show');
+        } else {
+          elIosWarn.classList.remove('show');
+        }
+      }
+    }, CONFIG.hudUpdateIntervalMs);
+  }
+
+  // ---------------------------------------------------------------------------
+  // 9. Bootstrap (Works at document-start, DOMContentLoaded, or late inject)
+  // ---------------------------------------------------------------------------
+  injectCompositorCSS();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      injectCompositorCSS();
+      buildHUD();
+    });
+  } else {
+    buildHUD();
+  }
+
+  // Expose minimal diagnostic & control API
+  global.__MOBILE_PERF_TURBO__ = {
+    version: '1.0.0',
+    platform: { isIOS: IS_IOS, isAndroid: IS_ANDROID, isWebKitWebView: IS_WEBKIT_WEBVIEW, hasOffscreen: HAS_OFFSCREEN },
+    config: CONFIG,
+    getStats() {
+      const sTotal = stateHits + stateMisses;
+      const cTotal = cacheHits + cacheMisses;
+      return {
+        fps: currentFPS,
+        detectedHz,
+        frameMs: currentFrameMs,
+        targetBudgetMs,
+        onePercentLowFPS,
+        stateCacheHitRate: sTotal ? stateHits / sTotal : 0,
+        textCacheHitRate: cTotal ? cacheHits / cTotal : 0,
+        cacheBytesMB: totalCacheBytes / (1024 * 1024),
+        droppedFrames,
+        gcStallCount
+      };
+    },
+    clearCache() {
+      textCache.clear();
+    },
+    toggleHUD() {
+      if (hudEl) hudEl.classList.toggle('collapsed');
+    },
+    destroyHUD() {
+      if (hudTimerId) nativeClearInterval(hudTimerId);
+      if (hudEl && hudEl.parentNode) hudEl.parentNode.removeChild(hudEl);
+      hudEl = null;
+    }
+  };
+})(window);
+
+  </script>
 </head>
 <body>
   <!-- Source sprite embedded locally so Canvas draws at high resolution without tainting -->
@@ -1588,12 +2605,16 @@
           </div>
           <div id="pauseSpotifyTitle" class="pause-spotify-title">原本魔音 BGM</div>
           <div id="pauseSpotifyArtist" class="pause-spotify-artist">經典內建循環配樂</div>
-          <div class="pause-spotify-brand">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-              <path d="M12 1.5C6.2 1.5 1.5 6.2 1.5 12S6.2 22.5 12 22.5 22.5 17.8 22.5 12 17.8 1.5 12 1.5zm4.8 15.2a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.33-1.46c4.57-1.04 8.5-.6 11.66 1.34.35.22.46.68.25 1.03zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.99-8.15-2.56-11.97-1.4a.94.94 0 1 1-.55-1.8c4.36-1.32 9.79-.68 13.5 1.6.44.27.58.85.31 1.29zm.13-3.4C14.53 7.73 8.15 7.52 4.46 8.64a1.12 1.12 0 1 1-.65-2.15c4.24-1.29 11.29-1.04 15.74 1.6a1.12 1.12 0 0 1-1.15 1.94z"/>
+          <a id="pauseSpotifyLink" class="pause-spotify-brand" href="#" target="_blank" rel="noopener noreferrer" aria-label="Listen on Spotify">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="flex-shrink:0;">
+              <circle class="pause-spotify-icon-circle" cx="12" cy="12" r="11.2" fill="#1ED760"/>
+              <path fill="#FFFFFF" d="M17.34 10.91c-3.3-1.96-8.74-2.14-11.89-1.18a.95.95 0 1 1-.55-1.81c3.62-1.1 9.63-.89 13.43 1.37a.95.95 0 0 1-.99 1.62zm-.11 2.91a.79.79 0 0 1-1.09.26c-2.76-1.7-6.97-2.19-10.23-1.2a.79.79 0 1 1-.46-1.51c3.73-1.13 8.37-.58 11.52 1.36a.79.79 0 0 1 .26 1.09zm-1.25 2.79a.63.63 0 0 1-.87.21c-2.38-1.45-5.37-1.78-8.9-.97a.63.63 0 1 1-.28-1.23c3.86-.88 7.17-.5 9.84 1.12a.63.63 0 0 1 .21.87z"/>
             </svg>
-            <span>Spotify</span>
-          </div>
+            <span class="pause-spotify-text">
+              <span id="pauseSpotifySub" class="pause-spotify-sub">Listen on</span>
+              <span class="pause-spotify-main"><span id="pauseSpotifyLabel">Spotify</span><span id="pauseSpotifyReg" class="pause-spotify-reg">®</span></span>
+            </span>
+          </a>
         </div>
         <button id="btnResume" class="btn-primary" type="button">繼續遊戲</button>
         <button id="btnRestartFromPause" class="btn-secondary" type="button">重新開始本局</button>
@@ -1643,6 +2664,7 @@
     </div>
     <div id="menuOverlay" class="overlay hidden">
       <div class="card">
+        <button id="btnFullscreenMenu" class="menu-fs-top-btn" type="button" title="切換全螢幕 (F)" aria-label="切換全螢幕">⛶ 全螢幕</button>
         <div id="menuBadge" class="badge">遊戲菜單</div>
         <h1 id="menuTitle">背景音樂與設定</h1>
         <p id="menuSubtitle" class="subtitle">從 6 首音樂裡挑一首陪紅鳥逃難，點「試聽」可以先聽聽看！</p>
@@ -1753,9 +2775,6 @@
         <div class="lb-box">
           <div id="menuLbTitle" class="lb-title">🏆 本地 Top 5 戰績</div>
           <div id="menuLbList" class="lb-list"></div>
-        </div>
-        <div class="menu-tool-row">
-          <button id="btnFullscreenMenu" class="btn-secondary" type="button">⛶ 全螢幕 (F)</button>
         </div>
         <button id="btnCloseMenu" class="btn-primary" type="button">完成並返回</button>
         <button id="btnRestartFromMenu" class="btn-secondary hidden" type="button">🔄 重新開始本局</button>
@@ -1884,7 +2903,7 @@
           bgmSwitchedToast: (name) => `背景音樂已切換：${name}`,
           lbTitle: '🏆 本地 Top 5 戰績',
           lbEmpty: '還沒紀錄，快打一場留名！',
-          btnFullscreen: '⛶ 全螢幕 (F)',
+          btnFullscreen: '⛶ 全螢幕',
           feverChip: (t) => `🔥 狂熱 2x ${t}s`,
           feverToast: '🔥 15 連擊！狂熱模式 2x 分數啟動 8 秒！',
           bossChip: (hp) => `🔊 走音評審 HP ${hp}`,
@@ -1924,7 +2943,7 @@
           diffShort: { easy: 'Easy', normal: 'Normal', hard: 'Hell' },
           hintMove: 'Move',
           hintDash: '3s Speed Boost (+500 pts recharge)',
-          hintTouch: 'Use bottom-center joystick',
+          hintTouch: 'Touch anywhere to place joystick',
           btnStart: 'Start Game',
           pauseBadge: 'Paused · Game Menu',
           pauseTitle: 'Take a Breather, Cutie',
@@ -2010,7 +3029,7 @@
           bgmSwitchedToast: (name) => `BGM switched to: ${name}`,
           lbTitle: '🏆 Local Top 5 Runs',
           lbEmpty: 'No records yet — play a round!',
-          btnFullscreen: '⛶ Fullscreen (F)',
+          btnFullscreen: '⛶ Full',
           feverChip: (t) => `🔥 FEVER 2x ${t}s`,
           feverToast: '🔥 x15 Combo! FEVER 2x score for 8 seconds!',
           bossChip: (hp) => `🔊 OFF-KEY BOSS HP ${hp}`,
@@ -2652,6 +3671,9 @@
       let joyActive = false;
       let joyPointerId = null;
       let joyVec = { x: 0, y: 0 };
+      let joyBaseX = 0;
+      let joyBaseY = 0;
+      let joyHalfSize = 56;
       const JOY_MAX_RADIUS = 38;
 
       function resetJoystick() {
@@ -2659,15 +3681,26 @@
         joyPointerId = null;
         joyVec.x = 0;
         joyVec.y = 0;
-        joystickKnob.style.transform = 'translate(0px, 0px)';
+        joystickZone.classList.remove('is-active');
+        joystickKnob.style.transform = 'translate3d(0px, 0px, 0px)';
+      }
+
+      function spawnJoystickAt(clientX, clientY, pointerId) {
+        joyActive = true;
+        joyPointerId = pointerId;
+        joyHalfSize = (joystickZone.offsetWidth || 112) * 0.5;
+        joyBaseX = clientX;
+        joyBaseY = clientY;
+        joyVec.x = 0;
+        joyVec.y = 0;
+        joystickZone.style.transform = `translate3d(${(joyBaseX - joyHalfSize).toFixed(1)}px, ${(joyBaseY - joyHalfSize).toFixed(1)}px, 0)`;
+        joystickKnob.style.transform = 'translate3d(0px, 0px, 0px)';
+        joystickZone.classList.add('is-active');
       }
 
       function updateJoystickFromClient(clientX, clientY) {
-        const rect = joystickZone.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        let dx = clientX - cx;
-        let dy = clientY - cy;
+        let dx = clientX - joyBaseX;
+        let dy = clientY - joyBaseY;
         const dist = Math.hypot(dx, dy);
         if (dist > JOY_MAX_RADIUS) {
           dx = (dx / dist) * JOY_MAX_RADIUS;
@@ -2675,7 +3708,7 @@
         }
         joyVec.x = dx / JOY_MAX_RADIUS;
         joyVec.y = dy / JOY_MAX_RADIUS;
-        joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        joystickKnob.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
       }
 
       let boostReady = true;
@@ -3234,10 +4267,22 @@
         rafId = requestAnimationFrame(loop);
       }
 
+      const SPOTIFY_TRACK_URLS = {
+        skyhigh: 'https://open.spotify.com/track/0Id4mflvticjdKDRkyEkWZ',
+        invincible: 'https://open.spotify.com/track/5KcKUpTEHMfcoAps9d5BvY',
+        unity: 'https://open.spotify.com/track/47qYqGPgMTh3l1PRKBHEfI',
+        closetothesun: 'https://open.spotify.com/track/06POVSGbIFuQsc721gLk6Q',
+        flyaway: 'https://open.spotify.com/track/1DfFHyrenAJbqsLcpRiOD9'
+      };
+
       function syncPauseSpotifyCard() {
         const key = selectedBgmKey || 'original';
         const item = document.querySelector(`.bgm-item[data-bgm="${key}"]`);
         const coverImg = document.querySelector(`[data-cover-slot="${key}"] img`);
+        const spotifyLink = document.getElementById('pauseSpotifyLink');
+        const spotifySub = document.getElementById('pauseSpotifySub');
+        const spotifyLabel = document.getElementById('pauseSpotifyLabel');
+        const spotifyReg = document.getElementById('pauseSpotifyReg');
         if (pauseSpotifyCoverImg && coverImg) {
           pauseSpotifyCoverImg.src = coverImg.src;
           pauseSpotifyCoverImg.style.objectFit = coverImg.style.objectFit || 'cover';
@@ -3249,6 +4294,24 @@
         if (pauseSpotifyArtist) {
           const subEl = item ? item.querySelector('.bgm-sub') : null;
           pauseSpotifyArtist.textContent = subEl ? subEl.textContent : '';
+        }
+        if (spotifyLink) {
+          const url = SPOTIFY_TRACK_URLS[key] || '';
+          if (url) {
+            spotifyLink.href = url;
+            spotifyLink.classList.remove('is-disabled');
+            spotifyLink.setAttribute('aria-label', `在 Spotify 開啟 ${pauseSpotifyTitle ? pauseSpotifyTitle.textContent : key}`);
+            if (spotifySub) spotifySub.textContent = 'Listen on';
+            if (spotifyLabel) spotifyLabel.textContent = 'Spotify';
+            if (spotifyReg) spotifyReg.style.display = 'inline';
+          } else {
+            spotifyLink.removeAttribute('href');
+            spotifyLink.classList.add('is-disabled');
+            spotifyLink.setAttribute('aria-label', '內建原創配樂（無 Spotify 連結）');
+            if (spotifySub) spotifySub.textContent = 'Built-in';
+            if (spotifyLabel) spotifyLabel.textContent = '內建原創';
+            if (spotifyReg) spotifyReg.style.display = 'none';
+          }
         }
       }
 
@@ -4175,32 +5238,43 @@
 
       window.addEventListener('keyup', (e) => keys.delete(e.code));
 
-      joystickZone.addEventListener('pointerdown', (e) => {
-        if (state !== 'playing') return;
-        e.preventDefault();
-        e.stopPropagation();
-        ensureAudio();
-        joyActive = true;
-        joyPointerId = e.pointerId;
-        if (joystickZone.setPointerCapture) {
-          try { joystickZone.setPointerCapture(e.pointerId); } catch {}
-        }
-        updateJoystickFromClient(e.clientX, e.clientY);
-      });
+      const JOY_EXCLUDE_SELECTOR = 'button, .touch-controls, .hud, .status-strip, .card, .overlay, #mpt-hud, [data-mpt-ui]';
 
-      joystickZone.addEventListener('pointermove', (e) => {
+      const onJoyPointerDown = (e) => {
+        if (state !== 'playing') return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (joyActive) return;
+        if (e.target && e.target.closest && e.target.closest(JOY_EXCLUDE_SELECTOR)) return;
+        e.preventDefault();
+        ensureAudio();
+        spawnJoystickAt(e.clientX, e.clientY, e.pointerId);
+      };
+
+      const onJoyPointerMove = (e) => {
         if (!joyActive || e.pointerId !== joyPointerId) return;
         e.preventDefault();
-        updateJoystickFromClient(e.clientX, e.clientY);
-      });
+        const events = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : null;
+        if (events && events.length > 0) {
+          const last = events[events.length - 1];
+          updateJoystickFromClient(last.clientX, last.clientY);
+        } else {
+          updateJoystickFromClient(e.clientX, e.clientY);
+        }
+      };
 
       const endJoy = (e) => {
-        if (!joyActive || (joyPointerId !== null && e.pointerId !== joyPointerId)) return;
+        if (!joyActive || (e && joyPointerId !== null && e.pointerId !== joyPointerId)) return;
         resetJoystick();
       };
-      joystickZone.addEventListener('pointerup', endJoy);
-      joystickZone.addEventListener('pointercancel', endJoy);
+
+      canvas.addEventListener('pointerdown', onJoyPointerDown, { passive: false });
+      window.addEventListener('pointermove', onJoyPointerMove, { passive: false });
       window.addEventListener('pointerup', endJoy);
+      window.addEventListener('pointercancel', endJoy);
+      window.addEventListener('blur', resetJoystick);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) resetJoystick();
+      });
 
       btnStart.addEventListener('click', startGame);
       btnRestart.addEventListener('click', startGame);
