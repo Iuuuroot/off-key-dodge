@@ -5,9 +5,17 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - "README.md"
+      - "LICENSE"
+      - ".gitignore"
 
 permissions:
   contents: write
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build-apk:
@@ -15,10 +23,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 20
 
@@ -29,7 +37,7 @@ jobs:
           java-version: 17
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
@@ -38,9 +46,10 @@ jobs:
           mkdir -p www
           cp index.html www/index.html
           if [ -f manifest.json ]; then cp manifest.json www/manifest.json; fi
+          for f in icon-192.png icon-512.png; do if [ -f "$f" ]; then cp "$f" "www/$f"; fi; done
 
       - name: Install Capacitor dependencies
-        run: npm install
+        run: npm ci
 
       - name: Add and sync Android platform
         run: |
@@ -65,7 +74,7 @@ jobs:
       - name: Apply custom icon.png if present
         run: |
           if [ -f icon.png ]; then
-            pip install --quiet Pillow
+            pip install --quiet Pillow==13.0.0
             python3 - << 'PY'
           from pathlib import Path
           from PIL import Image, ImageDraw
@@ -125,7 +134,7 @@ jobs:
           fi
 
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Off-Key-Dodge-APK
           path: Off-Key-Dodge.apk
@@ -151,15 +160,15 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
       - name: Install pywebview and PyInstaller
-        run: pip install pywebview pyinstaller
+        run: pip install pywebview==6.2.1 pyinstaller==6.22.3
 
       - name: Build Off-Key-Dodge-v1.0.${{ github.run_number }}.exe
         shell: bash

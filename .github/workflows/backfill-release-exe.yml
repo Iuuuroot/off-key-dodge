@@ -47,12 +47,12 @@ jobs:
 
     steps:
       - name: Checkout ${{ matrix.tag }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           ref: ${{ matrix.tag }}
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
@@ -86,7 +86,7 @@ jobs:
           fi
 
       - name: Install pywebview and PyInstaller
-        run: pip install pywebview pyinstaller
+        run: pip install pywebview==6.2.1 pyinstaller==6.22.3
 
       - name: Build Off-Key-Dodge-${{ matrix.tag }}.exe
         shell: bash

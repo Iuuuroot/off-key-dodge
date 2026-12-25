@@ -5,9 +5,17 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - "README.md"
+      - "LICENSE"
+      - ".gitignore"
 
 permissions:
   contents: write
+
+concurrency:
+  group: build-exe-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build-exe:
@@ -15,21 +23,21 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
       - name: Install pywebview and PyInstaller
-        run: pip install pywebview pyinstaller
+        run: pip install pywebview==6.2.1 pyinstaller==6.22.3
 
       - name: Build Off-Key-Dodge.exe
         run: pyinstaller --onefile --windowed --name Off-Key-Dodge --add-data "index.html;." desktop.py
 
       - name: Upload EXE artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Off-Key-Dodge-Windows-EXE
           path: dist/Off-Key-Dodge.exe
