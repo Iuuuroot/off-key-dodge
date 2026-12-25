@@ -38,7 +38,7 @@ Play instantly on desktop or mobile:
 - **PWA-ready** — Includes a web app manifest for a fullscreen, portrait-oriented app experience.
 - **Bilingual interface** — Switch seamlessly between English and Traditional Chinese (繁體中文) from the start screen or HUD.
 - **Custom embedded audio** — Looping background music and impact sound effects are embedded for offline play, with a mute toggle (`M`).
-- **High-DPI rendering** — Crisp Canvas rendering scaled up to `devicePixelRatio` 2× (1.25× in eco mode).
+- **High-DPI rendering** — Crisp Canvas rendering scaled up to `devicePixelRatio` 3×.
 - **Progressive difficulty** — Hazard speed increases by **+0.1× every 1,000 points**, keeping every run tense.
 - **Android support** — Packaged for Android with Capacitor and built through GitHub Actions.
 
@@ -82,11 +82,15 @@ cd off-key-dodge
 # Open index.html in your browser — no build step required.
 ```
 
+### Download the Windows EXE
+
+Every [GitHub Release](https://github.com/Iuuuroot/off-key-dodge/releases) includes a standalone Windows executable matching that version — download `Off-Key-Dodge-<version>.exe` from the release you want and double-click to play offline. No Python or browser setup is required.
+
 ### Download the Android APK
 
-1. Open the repository's **Releases** page.
-2. Download **`Off-Key-Dodge.apk`** from the latest release.
-3. Install it on your Android device.
+1. Open the [latest GitHub Release](https://github.com/Iuuuroot/off-key-dodge/releases/latest).
+2. Download **`Off-Key-Dodge.apk`** (release-signed, so newer versions install as in-place updates).
+3. Open it on your Android device to install.
 4. If prompted, allow **Install unknown apps** for your file manager or browser.
 
 ## Technology
@@ -149,7 +153,7 @@ Distributed under the [MIT License](LICENSE).
 - **PWA 支援** — 內含 Web App Manifest，提供全螢幕、直向的遊戲體驗。
 - **中英雙語介面** — 可在開始畫面或 HUD 無縫切換 English／繁體中文。
 - **自訂內嵌音效** — 背景音樂與撞擊音效皆已內嵌，可離線播放，並可按 `M` 靜音。
-- **高 DPI 清晰渲染** — Canvas 最高可依 `devicePixelRatio` 2× 縮放（eco 模式為 1.25×），畫面依然銳利。
+- **高 DPI 清晰渲染** — Canvas 最高可依 `devicePixelRatio` 3× 縮放，畫面依然銳利。
 - **漸進式難度** — 每累積 **1,000 分**，危害速度提升 **0.1 倍**，讓每一局都保持緊張感。
 - **Android 支援** — 以 Capacitor 打包 Android 版本，並透過 GitHub Actions 建置。
 
@@ -193,11 +197,15 @@ cd off-key-dodge
 # 以瀏覽器開啟 index.html — 無需建置
 ```
 
+#### 下載 Windows EXE
+
+每個 [GitHub Release](https://github.com/Iuuuroot/off-key-dodge/releases) 都附有對應版本的 Windows 執行檔 — 從想要的版本下載 `Off-Key-Dodge-<版本>.exe`，雙擊即可離線遊玩，無需安裝 Python 或設定瀏覽器。
+
 #### 下載 Android APK
 
-1. 開啟 repository 的 **Releases** 頁面。
-2. 從最新版本下載 **`Off-Key-Dodge.apk`**。
-3. 在 Android 裝置上安裝。
+1. 開啟 [最新 GitHub Release](https://github.com/Iuuuroot/off-key-dodge/releases/latest)。
+2. 下載 **`Off-Key-Dodge.apk`**（正式簽章，新版可直接覆蓋更新）。
+3. 在 Android 裝置上開啟安裝。
 4. 若系統提示，請允許檔案管理員或瀏覽器**安裝未知應用程式**。
 
 ### 使用技術
