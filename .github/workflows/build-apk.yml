@@ -9,6 +9,7 @@ on:
       - "README.md"
       - "LICENSE"
       - ".gitignore"
+      - '.github/workflows/**'      
 
 permissions:
   contents: write
@@ -21,7 +22,10 @@ jobs:
   build-apk:
     runs-on: ubuntu-latest
 
-    steps:
+steps:
+      - name: Compute version patch (run_number + 24, avoids existing v1.0.74)
+        shell: bash
+        run: echo VERSION_PATCH=$(( ${{ github.run_number }} + 24 )) >> $GITHUB_ENV
       - name: Checkout repository
         uses: actions/checkout@v6
 
@@ -64,7 +68,7 @@ jobs:
           from pathlib import Path
           gradle = Path("android/app/build.gradle")
           txt = gradle.read_text(encoding="utf-8")
-          run_num = "${{ github.run_number }}"
+          run_num = '${{ env.VERSION_PATCH }}'  # run_number + 24 (run 51 -> 75), avoids existing v1.0.74
           txt = re.sub(r"versionCode\s+\d+", f"versionCode {run_num}", txt, count=1)
           txt = re.sub(r'versionName\s+"[^"]+"', f'versionName "1.0.{run_num}"', txt, count=1)
           gradle.write_text(txt, encoding="utf-8")
@@ -143,10 +147,10 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: Off-Key Dodge v1.0.${{ github.run_number }}
+          tag_name: v1.0.${{ env.VERSION_PATCH }}
+          name: Off-Key Dodge v1.0.${{ env.VERSION_PATCH }}
           body: |
-            Android APK build of **Off-Key Dodge** (`v1.0.${{ github.run_number }}`)!
+            Android APK build of **Off-Key Dodge** (`v1.0.${{ env.VERSION_PATCH }}`)!
             - Includes custom looping background music & metal pipe impact SFX
             - Mobile-ready PWA layout, bottom-center virtual joystick & 3s Speed Boost
             - Bilingual UI (English / Traditional Chinese)
@@ -158,7 +162,10 @@ jobs:
     needs: build-apk
     runs-on: windows-latest
 
-    steps:
+steps:
+      - name: Compute version patch (run_number + 24, avoids existing v1.0.74)
+        shell: bash
+        run: echo VERSION_PATCH=$(( ${{ github.run_number }} + 24 )) >> $GITHUB_ENV
       - name: Checkout repository
         uses: actions/checkout@v6
 
@@ -170,12 +177,12 @@ jobs:
       - name: Install pywebview and PyInstaller
         run: pip install pywebview==6.2.1 pyinstaller==6.22.3
 
-      - name: Build Off-Key-Dodge-v1.0.${{ github.run_number }}.exe
+      - name: Build Off-Key-Dodge-v1.0.${{ env.VERSION_PATCH }}.exe
         shell: bash
-        run: pyinstaller --onefile --windowed --name "Off-Key-Dodge-v1.0.${{ github.run_number }}" --add-data "index.html;." desktop.py
+        run: pyinstaller --onefile --windowed --name "Off-Key-Dodge-v1.0.${{ env.VERSION_PATCH }}" --add-data "index.html;." desktop.py
 
-      - name: Upload EXE to release v1.0.${{ github.run_number }}
+      - name: Upload EXE to release v1.0.${{ env.VERSION_PATCH }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "v1.0.${{ github.run_number }}" "dist/Off-Key-Dodge-v1.0.${{ github.run_number }}.exe" --clobber --repo "${{ github.repository }}"
+        run: gh release upload "v1.0.${{ env.VERSION_PATCH }}" "dist/Off-Key-Dodge-v1.0.${{ env.VERSION_PATCH }}.exe" --clobber --repo "${{ github.repository }}"
