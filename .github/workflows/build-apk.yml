@@ -22,7 +22,7 @@ jobs:
   build-apk:
     runs-on: ubuntu-latest
 
-steps:
+    steps:
       - name: Compute version patch (run_number + 24, avoids existing v1.0.74)
         shell: bash
         run: echo VERSION_PATCH=$(( ${{ github.run_number }} + 24 )) >> $GITHUB_ENV
@@ -162,7 +162,7 @@ steps:
     needs: build-apk
     runs-on: windows-latest
 
-steps:
+    steps:
       - name: Compute version patch (run_number + 24, avoids existing v1.0.74)
         shell: bash
         run: echo VERSION_PATCH=$(( ${{ github.run_number }} + 24 )) >> $GITHUB_ENV
