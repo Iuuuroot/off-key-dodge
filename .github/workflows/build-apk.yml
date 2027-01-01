@@ -181,8 +181,21 @@ jobs:
         shell: bash
         run: pyinstaller --onefile --windowed --name "Off-Key-Dodge-v1.0.${{ env.VERSION_PATCH }}" --add-data "index.html;." desktop.py
 
+
+      - name: Build Setup (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          if (-not (Test-Path $iscc)) { throw "ISCC.exe not found after install" }
+          & $iscc "/DMyAppVersion=1.0.${{ env.VERSION_PATCH }}" "/DMyAppExeName=Off-Key-Dodge-v1.0.${{ env.VERSION_PATCH }}.exe" installer\off-key-dodge.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+          $setup = "dist\off-key-dodge-setup-v1.0.${{ env.VERSION_PATCH }}.exe"
+          if (-not (Test-Path $setup)) { throw "Setup output missing: $setup" }
+          Get-Item $setup | Select-Object Name, Length
+
       - name: Upload EXE to release v1.0.${{ env.VERSION_PATCH }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "v1.0.${{ env.VERSION_PATCH }}" "dist/Off-Key-Dodge-v1.0.${{ env.VERSION_PATCH }}.exe" --clobber --repo "${{ github.repository }}"
+        run: gh release upload "v1.0.${{ env.VERSION_PATCH }}" "dist/Off-Key-Dodge-v1.0.${{ env.VERSION_PATCH }}.exe" "dist/off-key-dodge-setup-v1.0.${{ env.VERSION_PATCH }}.exe" --clobber --repo "${{ github.repository }}"

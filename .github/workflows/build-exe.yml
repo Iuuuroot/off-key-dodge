@@ -37,11 +37,26 @@ jobs:
       - name: Build Off-Key-Dodge.exe
         run: pyinstaller --onefile --windowed --name Off-Key-Dodge --add-data "index.html;." desktop.py
 
+
+      - name: Build Setup (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          if (-not (Test-Path $iscc)) { throw "ISCC.exe not found after install" }
+          & $iscc "/DMyAppVersion=2.1.0" "/DMyAppExeName=Off-Key-Dodge.exe" installer\off-key-dodge.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+          $setup = "dist\off-key-dodge-setup-v2.1.0.exe"
+          if (-not (Test-Path $setup)) { throw "Setup output missing: $setup" }
+          Get-Item $setup | Select-Object Name, Length
+
       - name: Upload EXE artifact
         uses: actions/upload-artifact@v6
         with:
           name: Off-Key-Dodge-Windows-EXE
-          path: dist/Off-Key-Dodge.exe
+          path: |
+            dist/Off-Key-Dodge.exe
+            dist/off-key-dodge-setup-v2.1.0.exe
           retention-days: 30
 
       - name: Publish Windows Release
@@ -54,5 +69,7 @@ jobs:
             - Built automatically via GitHub Actions (`windows-latest` + `pywebview` + PyInstaller)
             - Includes embedded looping BGM & metal pipe impact SFX
             - Double-click to play offline — no Python or browser setup needed
-          files: dist/Off-Key-Dodge.exe
+          files: |
+            dist/Off-Key-Dodge.exe
+            dist/off-key-dodge-setup-v2.1.0.exe
           make_latest: "false"
